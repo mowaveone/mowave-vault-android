@@ -104,10 +104,15 @@ publishing {
 }
 
 signing {
+    // Assina com o gpg local (a senha vem do gpg-agent): -Psigning.gnupg.keyName=<id da chave>.
+    // Em CI, a chave ASCII-armored e a senha vêm de MOWAVE_GPG_KEY e MOWAVE_GPG_PASSPHRASE.
     val key = providers.environmentVariable("MOWAVE_GPG_KEY")
     val pass = providers.environmentVariable("MOWAVE_GPG_PASSPHRASE")
     if (key.isPresent) {
         useInMemoryPgpKeys(key.get(), pass.orNull)
+        sign(publishing.publications["release"])
+    } else if (providers.gradleProperty("signing.gnupg.keyName").isPresent) {
+        useGpgCmd()
         sign(publishing.publications["release"])
     }
 }
@@ -118,7 +123,7 @@ tasks.register<Zip>("centralBundle") {
     dependsOn("publishReleasePublicationToCentralBundleRepository")
     doFirst {
         check(scmUrl.isPresent) { "Informe o repositório público com -Pmowave.scmUrl=https://github.com/..." }
-        check(providers.environmentVariable("MOWAVE_GPG_KEY").isPresent) { "Defina MOWAVE_GPG_KEY (chave privada ASCII-armored) e MOWAVE_GPG_PASSPHRASE" }
+        check(providers.environmentVariable("MOWAVE_GPG_KEY").isPresent || providers.gradleProperty("signing.gnupg.keyName").isPresent) { "Informe -Psigning.gnupg.keyName=<id da chave> (gpg local) ou defina MOWAVE_GPG_KEY e MOWAVE_GPG_PASSPHRASE" }
     }
     from(layout.buildDirectory.dir("central-bundle"))
     archiveFileName.set("vault-android-${project.version}-bundle.zip")
