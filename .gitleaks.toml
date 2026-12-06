@@ -1,0 +1,5 @@
+# Os vetores de teste têm segredos compartilhados fixos e públicos de propósito: servem para refazer
+# os envelopes byte a byte. Nada ali protege dado de verdade.
+[allowlist]
+description = "vetores de teste públicos"
+paths = ['''vault-vectors/.*\.json''']
