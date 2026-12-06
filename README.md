@@ -1,0 +1,130 @@
+# MoWave Vault for Android
+
+Android SDK for MoWave Vault (`com.mowaveone:vault-android`, package `com.mowave.vault`). It encrypts the card on the device with the vault format, gives you the storage notice and the end user consent, and signs purchase approvals with a device key kept in the Android Keystore.
+
+It never talks to the MoWave API and never needs your API key. Everything it produces goes to your server, which calls the API with the server SDK (`@mowave/sdk` or `mowave`).
+
+Requires Android 8.0 (API 26) or newer.
+
+## Install
+
+From Maven Central:
+
+```kotlin
+dependencies {
+    implementation("com.mowaveone:vault-android:0.1.0")
+}
+```
+
+You can also build it from this repository:
+
+```sh
+./gradlew assembleRelease        # build/outputs/aar/vault-android-release.aar
+./gradlew publishToMavenLocal    # then use com.mowaveone:vault-android:0.1.0 from mavenLocal()
+```
+
+The only runtime dependency is `org.bouncycastle:bcprov-jdk18on:1.87`.
+
+## Save a card
+
+Your server reads the organization key once with `GET /v1/vault/encryption-key` and hands the JSON to the app. The key is public.
+
+```kotlin
+val encryptionKey = EncryptionKey.fromJson(jsonFromYourServer)
+val form = CardFormState(business = "Acme", locale = "pt-BR")
+
+// Bind your fields to the state. Each call applies the mask and returns what the field shows.
+numberField.text = form.onNumberChange(typed)     // groups of 4, 4-6-5 on Amex
+expiryField.text = form.onExpiryChange(typed)     // MM/YY
+nameField.text = form.onNameChange(typed)
+form.onConsentChange(checkbox.isChecked)           // starts unchecked
+
+try {
+    val enrollment = form.submit(encryptionKey, endUser = "veu_...")
+    yourApi.post("/cards", enrollment.toJson())    // body for POST /v1/vault/cards
+} catch (e: VaultError) {
+    // form.errors has the translated text for each field (NUMBER, EXPIRY, NAME, CONSENT)
+}
+```
+
+`CardFormState` gives you every label and text (`title`, `notice`, `consentText`, `numberLabel` and so on). Show the notice and the consent next to the card field, unchanged and with your business name (Terms of Service 14.3). Nothing is encrypted until the end user ticks the consent, and the fields are cleared right after encryption. The enrollment carries the envelope, the consent version and time, and no card data in the clear.
+
+The SDK ships no UI widgets. It has no Jetpack Compose dependency so the AAR stays small and builds anywhere; build your screen with Views or Compose on top of `CardFormState`, `ApprovalFormState` and `VaultStrings`. With your own logic, `Vault.encryptCard` does the same with the same consent rule:
+
+```kotlin
+val enrollment = Vault.encryptCard(encryptionKey, endUser, CardInput(number, expMonth, expYear, name), consentAccepted = true)
+```
+
+`Vault.encryptContact` does the same for the delivery contact (`POST /v1/vault/contacts`).
+
+## Register the device
+
+```kotlin
+// your server: POST /v1/vault/end-users/{id}/devices/attestation-challenge, forward id and nonce to the app
+val challenge = AttestationChallenge.fromJson(challengeJson)
+val device = KeystoreDeviceKey.getOrCreate(context, endUser, attestationChallenge = challenge)  // P-256 in the Android Keystore
+val registration = device.registration(endUser, name = "Pixel 8")  // carries attestation_proof with the Keystore chain
+// your server: POST /v1/vault/end-users/{id}/devices with registration.toJson(), keep the returned id (vdev_...)
+```
+
+Live checks the hardware attestation on the server. The key is created with the server nonce as its attestation challenge, and the registration sends the Keystore certificate chain (leaf first) in `attestation_proof`. The server verifies it up to Google's attestation root, checks the nonce, that the key lives in the TEE or StrongBox and that it is the key being registered, and the device then shows `attestation_verified: true`. The nonce works once and for 10 minutes. A key that already exists was attested (or not) when it was created, so `getOrCreate` with a challenge throws `device_key_exists`; delete the key first when the device has to be registered again. Without a challenge the registration carries no proof, which only Sandbox accepts.
+
+The key is created for signing only and cannot be exported. It goes into StrongBox when the device has one and into the TEE otherwise. The SDK reads the key's `KeyInfo` and declares `android_key` only when the Keystore reports it inside the TEE or StrongBox; a key kept in software (emulator, a device without a hardware keystore) is declared `software`, which Live refuses. `device.hardwareBacked` tells which one you got. Pass `requireUserAuthentication = true` to require a fingerprint, face or screen lock before each signature. If a key for that end user already exists without that requirement, `getOrCreate` throws `device_key_mismatch` instead of handing back a key that signs without unlocking: delete it, create it again and register the device again. With `authValiditySeconds = 0` hand `device.initSignature()` to `BiometricPrompt.CryptoObject` and finish with `device.signWith(signature, data)`.
+
+`SoftwareDeviceKey` keeps the key in memory with the attestation `software`. It is for tests and Sandbox only.
+
+## Approve a purchase
+
+When your agent creates a purchase it comes back as `requires_approval` with `approval.challenge`. Forward the purchase JSON to the app:
+
+```kotlin
+val purchase = PurchaseForApproval.fromJson(json)
+val sheet = ApprovalFormState(purchase, business = "Acme", locale = "en")   // throws if the challenge does not match
+// show sheet.store, sheet.total, sheet.itemLines and, when sheet.cvvRequired, a CVV field bound to sheet.onCvvChange
+val approval = sheet.approve(device, deviceId, encryptionKey)               // only after the end user taps approve
+yourApi.post("/purchases/${purchase.id}/approve", approval.toJson())
+```
+
+Everything on the screen comes from the challenge the device signs. A purchase whose id, attempt, end user, card, store, amount, currency or items differ from it is refused, and so is an expired one. When the store needs the security code it is encrypted for that purchase and attempt only and never kept; when the store does not ask for it, it never leaves the device. Headless use goes through `Vault.checkChallenge` and `Vault.approvePurchase`. If the store showed a higher price, the purchase comes back to `requires_approval` with the store price in the items, a new challenge and `price_changed` true; show `sheet.priceChangedNotice` above the total and sign that challenge as it came. A purchase in any other status, `outcome_unknown` included, is never signed.
+
+For a purchase paid in installments the challenge carries the number (the `installments` line, present only above 1) and the total is the most the end user pays including interest. Show `sheet.installmentsRow` (label and number, read from the signed challenge and never from the purchase JSON) and `sheet.installmentsNote` under the total; both are null when paid at once. While the purchase is `processing`, `stage` is `awaiting_bank` when the end user has to approve the payment in their bank app; show them `VaultStrings.text(locale, "awaiting_bank")`.
+
+## Limits signed on the device
+
+The end user's limits (`PUT /v1/vault/end-users/{id}/mandate`) are signed by the device, so your server cannot raise them alone.
+
+```kotlin
+val mandate = Mandates.signMandate(
+    device, deviceId, endUser,
+    MandateLimits(currency = "BRL", maxPerPurchaseMinor = 50_000, maxPerMonthMinor = 300_000, maxPerDayMinor = 100_000),
+    // optional: let your server approve purchases up to R$ 200 at stores that do not ask for the security code
+    ServerApproval(serverKey = "vsk_...", keyHash = "...", maxMinor = 20_000),
+)
+yourApi.put("/end-users/$endUser/mandate", mandate.toJson())
+
+val revocation = Mandates.signRevocation(device, deviceId, endUser, revoke = lostDeviceId)
+yourApi.post("/devices/$lostDeviceId/revoke", revocation.toJson())
+```
+
+Live accepts only a signed mandate. Pausing needs no signature (`POST /v1/vault/end-users/{id}/mandate/pause` from your server); resuming needs a new signed mandate with `paused` false. Each signed mandate carries `issued_at`, which has to be newer than the last one, so an old signed mandate never comes back.
+
+`ContactInput` also takes `documentType` (`cpf`, `passport` or `national_id`), `documentNumber`, `documentCountry`, `documentExpiry`, `birthDate` (dates as YYYY-MM-DD) and `gender` (`m` or `f`, as on the document) for flights and stores that ask. `Vault.encryptContact` checks the CPF check digits, the country code and the dates before encrypting.
+
+## Security notes
+
+- Card number and CVV are encrypted before leaving the app and only the MoWave executor can open them. Your server, the MoWave API and your logs see the envelope only.
+- The envelope is an AES-256-GCM content key wrapped by a key from HKDF-SHA256 over P-256 ECDH and ML-KEM-768 together, so breaking one of the two does not open it. P-256, AES-GCM, ECDSA and SHA-256 come from the platform (JCA).
+- ML-KEM-768 and HKDF come from the BouncyCastle lightweight API (`bcprov-jdk18on` 1.87, the version the MoWave server uses). BouncyCastle is never registered as a security provider. Its ML-KEM has not been independently audited, and the classical half of the hybrid still protects the envelope on its own.
+- Signatures go to the API as raw `r || s`; the Keystore DER output is converted on the device.
+- The registration declares `android_key` or `software` from the key's `KeyInfo`, and with an attestation challenge it sends the Keystore chain, which the server checks. `toString` of `AttestationProof` never shows the certificates.
+- Plaintext byte buffers are zeroed after use. Kotlin strings cannot be wiped, so keep card fields out of logs, crash reports, analytics and saved instance state. `toString` of the SDK types never shows card data, and error messages never include it.
+
+## Tests
+
+The JVM unit tests run every section of the shared vectors in `vault-vectors` (the envelopes are rebuilt byte for byte), open what the SDK seals with the vector private keys, and check consent, validation, challenge matching, expiry, CVV binding and the form states.
+
+```sh
+./gradlew testDebugUnitTest assembleDebug
+```
+
+`KeystoreDeviceKey` needs a device or emulator and is only compiled by these tasks.

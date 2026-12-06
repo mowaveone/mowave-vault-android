@@ -1,0 +1,126 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    id("com.android.library") version "8.7.3"
+    id("org.jetbrains.kotlin.android") version "2.1.0"
+    `maven-publish`
+    signing
+}
+
+group = "com.mowaveone"
+version = "0.1.0"
+
+android {
+    namespace = "com.mowave.vault"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 26
+        consumerProguardFiles("consumer-rules.pro")
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        getByName("main").java.srcDirs("src/main/kotlin")
+        getByName("test").java.srcDirs("src/test/kotlin")
+    }
+
+    testOptions {
+        unitTests.all {
+            // Os testes leem os vetores compartilhados: a pasta vault-vectors do espelho público ou a do monorepo.
+            val here = file("vault-vectors")
+            it.systemProperty("mowave.vectors.dir", (if (here.exists()) here else file("../vault-vectors")).absolutePath)
+        }
+    }
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+            withJavadocJar()
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+dependencies {
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    testImplementation("junit:junit:4.13.2")
+}
+
+// Coordenadas e metadados do Maven Central. Sem chave GPG no ambiente nada é assinado; o envio é
+// manual: `./gradlew centralBundle` gera o zip em build/ para o Central Portal (central.sonatype.com).
+// O endereço do repositório público vai em -Pmowave.scmUrl=... ou em gradle.properties do usuário.
+val scmUrl = providers.gradleProperty("mowave.scmUrl")
+
+publishing {
+    publications {
+        register<MavenPublication>("release") {
+            groupId = "com.mowaveone"
+            artifactId = "vault-android"
+            version = project.version.toString()
+            afterEvaluate { from(components["release"]) }
+            pom {
+                name.set("MoWave Vault for Android")
+                description.set("Android SDK for MoWave Vault. Encrypts the card on the device and signs purchase approvals with a key kept in the Android Keystore.")
+                url.set("https://docs.mowaveone.com")
+                licenses {
+                    license {
+                        name.set("MIT License")
+                        url.set("https://opensource.org/licenses/MIT")
+                    }
+                }
+                developers {
+                    developer {
+                        id.set("mowave")
+                        name.set("MOWAVE TECNOLOGIA LTDA")
+                        url.set("https://mowaveone.com")
+                    }
+                }
+                if (scmUrl.isPresent) {
+                    scm {
+                        url.set(scmUrl.get())
+                        connection.set("scm:git:${scmUrl.get()}.git")
+                        developerConnection.set("scm:git:${scmUrl.get()}.git")
+                    }
+                }
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = "centralBundle"
+            url = uri(layout.buildDirectory.dir("central-bundle"))
+        }
+    }
+}
+
+signing {
+    val key = providers.environmentVariable("MOWAVE_GPG_KEY")
+    val pass = providers.environmentVariable("MOWAVE_GPG_PASSPHRASE")
+    if (key.isPresent) {
+        useInMemoryPgpKeys(key.get(), pass.orNull)
+        sign(publishing.publications["release"])
+    }
+}
+
+tasks.register<Zip>("centralBundle") {
+    group = "publishing"
+    description = "Zip no formato do Central Portal, com POM, AAR, fontes, javadoc, assinaturas e somas."
+    dependsOn("publishReleasePublicationToCentralBundleRepository")
+    doFirst {
+        check(scmUrl.isPresent) { "Informe o repositório público com -Pmowave.scmUrl=https://github.com/..." }
+        check(providers.environmentVariable("MOWAVE_GPG_KEY").isPresent) { "Defina MOWAVE_GPG_KEY (chave privada ASCII-armored) e MOWAVE_GPG_PASSPHRASE" }
+    }
+    from(layout.buildDirectory.dir("central-bundle"))
+    archiveFileName.set("vault-android-${project.version}-bundle.zip")
+    destinationDirectory.set(layout.buildDirectory)
+}
