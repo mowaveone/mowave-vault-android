@@ -33,6 +33,19 @@ object VaultStrings {
             "approve_items" to "Items",
             "approve_installments" to "Installments",
             "approve_installments_note" to "The total includes any interest the store charges for installments.",
+            "approve_category" to "Category",
+            "category_gift_cards" to "Gift card",
+            "category_mobile_top_up" to "Mobile top up",
+            "category_game_currency" to "Game currency",
+            "approve_renews_day" to "Renews every day at {amount}",
+            "approve_renews_days" to "Renews every {count} days at {amount}",
+            "approve_renews_week" to "Renews every week at {amount}",
+            "approve_renews_weeks" to "Renews every {count} weeks at {amount}",
+            "approve_renews_month" to "Renews every month at {amount}",
+            "approve_renews_months" to "Renews every {count} months at {amount}",
+            "approve_renews_year" to "Renews every year at {amount}",
+            "approve_renews_years" to "Renews every {count} years at {amount}",
+            "approve_recurring_note" to "When you approve, the store can also charge this amount on each renewal.",
             "approve_price_changed" to "The price went up at the store. Check the new total before you approve.",
             "approve" to "Approve",
             "decline" to "Not now",
@@ -62,6 +75,19 @@ object VaultStrings {
             "approve_items" to "Itens",
             "approve_installments" to "Parcelas",
             "approve_installments_note" to "O total já inclui os juros que a loja cobra no parcelamento.",
+            "approve_category" to "Categoria",
+            "category_gift_cards" to "Cartão-presente",
+            "category_mobile_top_up" to "Recarga de celular",
+            "category_game_currency" to "Moeda de jogo",
+            "approve_renews_day" to "Renova todo dia por {amount}",
+            "approve_renews_days" to "Renova a cada {count} dias por {amount}",
+            "approve_renews_week" to "Renova toda semana por {amount}",
+            "approve_renews_weeks" to "Renova a cada {count} semanas por {amount}",
+            "approve_renews_month" to "Renova todo mês por {amount}",
+            "approve_renews_months" to "Renova a cada {count} meses por {amount}",
+            "approve_renews_year" to "Renova todo ano por {amount}",
+            "approve_renews_years" to "Renova a cada {count} anos por {amount}",
+            "approve_recurring_note" to "Ao aprovar, a loja também pode cobrar esse valor em cada renovação.",
             "approve_price_changed" to "O preço subiu na loja. Confira o novo total antes de aprovar.",
             "approve" to "Aprovar",
             "decline" to "Agora não",
@@ -91,6 +117,19 @@ object VaultStrings {
             "approve_items" to "Artículos",
             "approve_installments" to "Cuotas",
             "approve_installments_note" to "El total ya incluye los intereses que el comercio cobra por las cuotas.",
+            "approve_category" to "Categoría",
+            "category_gift_cards" to "Tarjeta de regalo",
+            "category_mobile_top_up" to "Recarga de móvil",
+            "category_game_currency" to "Moneda de juego",
+            "approve_renews_day" to "Se renueva cada día por {amount}",
+            "approve_renews_days" to "Se renueva cada {count} días por {amount}",
+            "approve_renews_week" to "Se renueva cada semana por {amount}",
+            "approve_renews_weeks" to "Se renueva cada {count} semanas por {amount}",
+            "approve_renews_month" to "Se renueva cada mes por {amount}",
+            "approve_renews_months" to "Se renueva cada {count} meses por {amount}",
+            "approve_renews_year" to "Se renueva cada año por {amount}",
+            "approve_renews_years" to "Se renueva cada {count} años por {amount}",
+            "approve_recurring_note" to "Al aprobar, el comercio también puede cobrar este importe en cada renovación.",
             "approve_price_changed" to "El precio subió en la tienda. Revisa el nuevo total antes de aprobar.",
             "approve" to "Aprobar",
             "decline" to "Ahora no",
@@ -109,6 +148,22 @@ object VaultStrings {
             t.startsWith("es") -> "es"
             else -> "en"
         }
+    }
+
+    /** Name of a restricted category (gift_cards, mobile_top_up, game_currency) in the end user's language. */
+    @JvmStatic
+    fun categoryText(locale: String, slug: String): String = text(locale, "category_$slug")
+
+    /**
+     * Renewal line of a subscription, for example "Renews every month at $9.99" or "Renews every 3 months
+     * at $9.99". The amount is formatted like the total.
+     */
+    @JvmStatic
+    fun renewalText(locale: String, recurring: Recurring, currency: String): String {
+        val key = "approve_renews_" + recurring.interval + if (recurring.intervalCount == 1) "" else "s"
+        return text(locale, key)
+            .replace("{count}", recurring.intervalCount.toString())
+            .replace("{amount}", Currencies.formatAmount(recurring.amountMinor, currency, locale))
     }
 
     /** Text for the end user, with {business} replaced by your app or company name. */

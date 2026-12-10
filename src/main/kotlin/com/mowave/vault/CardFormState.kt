@@ -164,6 +164,22 @@ class ApprovalFormState @JvmOverloads constructor(
     /** Shown under the installments row: the total includes the interest. Null when paid at once. */
     val installmentsNote: String? get() = if (challenge.installments > 1) text("approve_installments_note") else null
 
+    /** Restricted category the device signs (gift_cards, mobile_top_up or game_currency), or null. */
+    val category: String? get() = challenge.category
+
+    /** Label and translated name for the restricted category row, or null. From the signed challenge. */
+    val categoryRow: Pair<String, String>? get() =
+        challenge.category?.let { text("approve_category") to VaultStrings.categoryText(locale, it) }
+
+    /** Subscription renewal the device signs, or null. */
+    val recurring: Recurring? get() = challenge.recurring
+
+    /** "Renews every month at $9.99", from the signed challenge, or null when this is not a subscription. */
+    val renewalText: String? get() = challenge.recurring?.let { VaultStrings.renewalText(locale, it, challenge.currency) }
+
+    /** Shown under the renewal line: the store can charge again on each renewal. Null when not a subscription. */
+    val recurringNote: String? get() = if (challenge.recurring != null) text("approve_recurring_note") else null
+
     /** "2 × Coffee beans 1 kg" per item. */
     val itemLines: List<String> get() = purchase.items.orEmpty().map { "${it.quantity} × ${it.name}" }
     val cvvRequired: Boolean get() = purchase.cvvRequired

@@ -16,6 +16,19 @@ data class ApprovalChallenge @JvmOverloads constructor(
     val nonce: String,
     val expiresAt: Long,
     val installments: Int = 1,
+    /** Restricted category (gift_cards, mobile_top_up or game_currency) or null. Only the device approves these. */
+    val category: String? = null,
+    /** Renewal the end user signs for a subscription, or null. */
+    val recurring: Recurring? = null,
+)
+
+/** Subscription renewal in the signed challenge: amount per period in minor units, interval and interval count. */
+data class Recurring(
+    val amountMinor: Long,
+    /** day, week, month or year. */
+    val interval: String,
+    /** 1 to 12: the store charges again every this many intervals. */
+    val intervalCount: Int,
 )
 
 /** One line of the purchase, as GET /v1/vault/purchases/{id} returns it. */
@@ -29,12 +42,19 @@ data class PurchaseItem(
 // Lido igual ao vault-core e um pouco mais estrito, como o SDK web.
 object Challenges {
     const val HEADER = "mowave-vault-approval/v1"
-    private val KEYS = listOf("purchase", "attempt", "end_user", "card", "store", "amount", "currency", "items", "nonce", "expires_at")
+    private val BASE = listOf("purchase", "attempt", "end_user", "card", "store", "amount", "currency")
+    private val TAIL = listOf("items", "nonce", "expires_at")
+    private val RECURRING = listOf("recurring_amount", "recurring_interval", "recurring_interval_count")
 
-    // Parcelado: a linha installments entra logo depois de currency, só quando passa de 1.
-    private val KEYS_INSTALLMENTS = listOf(
-        "purchase", "attempt", "end_user", "card", "store", "amount", "currency", "installments", "items", "nonce", "expires_at",
-    )
+    /** Categories that carry the category line; only the device approves them. */
+    @JvmField
+    val RESTRICTED: List<String> = listOf("gift_cards", "mobile_top_up", "game_currency")
+
+    /** Subscription intervals. */
+    @JvmField
+    val INTERVALS: List<String> = listOf("day", "week", "month", "year")
+    const val MAX_INTERVAL_COUNT = 12
+
     private val PRINTABLE = Regex("^[\\x21-\\x7e]+$")
     private val CURRENCY = Regex("^[A-Z]{3}$")
     private val HEX64 = Regex("^[0-9a-f]{64}$")
@@ -50,18 +70,35 @@ object Challenges {
         return n
     }
 
+    // Ordem fixa do vault-core: installments (acima de 1), category (só restritas) e a recorrência
+    // logo depois de currency. Sem elas o texto é o mesmo de antes, byte a byte.
+    private fun fields(c: ApprovalChallenge): List<Pair<String, Any>> {
+        if (c.installments < 1) throw bad()
+        if (c.category != null && c.category !in RESTRICTED) throw bad()
+        val r = c.recurring
+        if (r != null && (r.amountMinor <= 0 || r.interval !in INTERVALS || r.intervalCount !in 1..MAX_INTERVAL_COUNT)) throw bad()
+        val out = mutableListOf<Pair<String, Any>>(
+            "purchase" to c.purchase, "attempt" to c.attempt, "end_user" to c.endUser, "card" to c.card,
+            "store" to c.store, "amount" to c.amount, "currency" to c.currency,
+        )
+        if (c.installments > 1) out += "installments" to c.installments
+        if (c.category != null) out += "category" to c.category
+        if (r != null) {
+            out += "recurring_amount" to r.amountMinor
+            out += "recurring_interval" to r.interval
+            out += "recurring_interval_count" to r.intervalCount
+        }
+        out += "items" to c.items
+        out += "nonce" to c.nonce
+        out += "expires_at" to c.expiresAt
+        return out
+    }
+
     @JvmStatic
     fun encode(c: ApprovalChallenge): String {
-        if (c.installments < 1) throw bad()
-        val split = c.installments > 1
-        val values = if (split) {
-            listOf(c.purchase, c.attempt, c.endUser, c.card, c.store, c.amount, c.currency, c.installments, c.items, c.nonce, c.expiresAt)
-        } else {
-            listOf(c.purchase, c.attempt, c.endUser, c.card, c.store, c.amount, c.currency, c.items, c.nonce, c.expiresAt)
-        }
         val sb = StringBuilder(HEADER)
-        (if (split) KEYS_INSTALLMENTS else KEYS).forEachIndexed { i, k ->
-            val v = values[i].toString()
+        for ((k, value) in fields(c)) {
+            val v = value.toString()
             if (v.contains('\r') || v.contains('\n')) throw bad()
             sb.append('\n').append(k).append(':').append(v)
         }
@@ -73,14 +110,21 @@ object Challenges {
     fun parse(text: String): ApprovalChallenge {
         if (text.length > 2048) throw bad()
         val lines = text.split("\n")
-        val keys = if (lines.size == KEYS_INSTALLMENTS.size + 1) KEYS_INSTALLMENTS else KEYS
-        if (lines.size != keys.size + 1 || lines[0] != HEADER) throw bad()
+        if (lines.size < BASE.size + TAIL.size + 1 || lines[0] != HEADER) throw bad()
+        // Só chaves conhecidas, cada uma uma vez, na ordem fixa; o encode abaixo confere o resto.
+        val known = BASE + listOf("installments", "category") + RECURRING + TAIL
         val v = HashMap<String, String>()
-        keys.forEachIndexed { i, k ->
-            val line = lines[i + 1]
-            if (!line.startsWith("$k:")) throw bad()
-            v[k] = line.substring(k.length + 1)
+        var last = -1
+        for (line in lines.drop(1)) {
+            val colon = line.indexOf(':')
+            if (colon <= 0) throw bad()
+            val k = line.substring(0, colon)
+            val idx = known.indexOf(k)
+            if (idx <= last) throw bad()
+            last = idx
+            v[k] = line.substring(colon + 1)
         }
+        for (k in BASE + TAIL) if (k !in v) throw bad()
         for (k in listOf("purchase", "end_user", "card", "store")) {
             if (!PRINTABLE.matches(v.getValue(k))) throw bad()
         }
@@ -96,6 +140,18 @@ object Challenges {
         // installments:1 ou 0 não volta igual no encode e cai abaixo.
         val installments = v["installments"]?.let { integer(it) } ?: 1L
         if (installments < 1 || installments > Int.MAX_VALUE) throw bad()
+        val category = v["category"]
+        if (category != null && category !in RESTRICTED) throw bad()
+        val recurring = if (RECURRING.any { it in v }) {
+            if (RECURRING.any { it !in v }) throw bad()
+            val amount = integer(v.getValue("recurring_amount"))
+            val interval = v.getValue("recurring_interval")
+            val count = integer(v.getValue("recurring_interval_count"))
+            if (amount < 1 || interval !in INTERVALS || count < 1 || count > MAX_INTERVAL_COUNT) throw bad()
+            Recurring(amount, interval, count.toInt())
+        } else {
+            null
+        }
         val c = ApprovalChallenge(
             purchase = v.getValue("purchase"),
             attempt = attempt.toInt(),
@@ -108,6 +164,8 @@ object Challenges {
             nonce = v.getValue("nonce"),
             expiresAt = integer(v.getValue("expires_at")),
             installments = installments.toInt(),
+            category = category,
+            recurring = recurring,
         )
         if (encode(c) != text) throw bad()
         return c

@@ -9,6 +9,7 @@ import com.mowave.vault.TestSupport.list
 import org.bouncycastle.crypto.kems.MLKEMExtractor
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -204,6 +205,11 @@ class VectorsTest {
                 items = c.str("items_hash")!!, nonce = f.str("nonce")!!, expiresAt = f.long("expires_at")!!,
                 // Vetor à vista não traz installments: vale 1.
                 installments = f.long("installments")?.toInt() ?: 1,
+                // A5: linhas opcionais, ausentes no vetor quando não existem.
+                category = f.str("category"),
+                recurring = f.objOrNull("recurring")?.let {
+                    Recurring(it.long("amount_minor")!!, it.str("interval")!!, it.long("interval_count")!!.toInt())
+                },
             )
             assertEquals(expected, parsed)
             assertEquals(c.str("text"), Challenges.encode(parsed))
@@ -211,9 +217,26 @@ class VectorsTest {
     }
 
     @Test
+    fun restrictedAndSubscriptionVectorsKeepTheJavaOrder() {
+        val texts = list("challenges").map { it.str("text")!! }
+        val gift = Challenges.parse(texts.first { it.contains("\ncategory:gift_cards\n") })
+        assertEquals("gift_cards", gift.category)
+        assertEquals(null, gift.recurring)
+        val monthly = Challenges.parse(texts.first { it.contains("purchase:vpur_vectors05\n") })
+        assertEquals(Recurring(999, "month", 1), monthly.recurring)
+        assertEquals(null, monthly.category)
+        val both = Challenges.parse(texts.first { it.contains("\ncategory:game_currency\nrecurring_amount:499\n") })
+        assertEquals(Recurring(499, "week", 2), both.recurring)
+        // Sem as linhas novas o texto é o de antes: os cinco primeiros vetores não mudam.
+        for (t in texts.take(5)) {
+            assertFalse(t.contains("\ncategory:") || t.contains("\nrecurring_"))
+        }
+    }
+
+    @Test
     fun invalidChallengeVectors() {
         val bad = list("invalid_challenges")
-        assertEquals(11, bad.size)
+        assertEquals(27, bad.size)
         for (c in bad) {
             try {
                 Challenges.parse(c.str("text")!!)

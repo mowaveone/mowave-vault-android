@@ -73,6 +73,16 @@ data class PurchaseForApproval(
     val installments: Int? = null,
     /** queued, running, paying or awaiting_bank, only while status is processing. awaiting_bank: the end user approves the payment in their bank app. */
     val stage: String? = null,
+    /**
+     * Subscription renewal as the purchase JSON carried it: null when the JSON had no `recurring` field,
+     * empty when it was JSON null. When present it has to match the signed challenge.
+     */
+    val recurring: java.util.Optional<Recurring>? = null,
+    /**
+     * `restricted_category` as the purchase JSON carried it: null when absent, empty when JSON null.
+     * When present it has to match the category line of the signed challenge.
+     */
+    val restrictedCategory: java.util.Optional<String>? = null,
 ) {
     companion object {
         /** Reads the JSON of GET /v1/vault/purchases/{id} as your server forwarded it. */
@@ -100,6 +110,25 @@ data class PurchaseForApproval(
                 priceChanged = o.bool("price_changed") ?: false,
                 installments = o.long("installments")?.toInt(),
                 stage = o.str("stage"),
+                recurring = if (!o.containsKey("recurring")) {
+                    null
+                } else {
+                    java.util.Optional.ofNullable(
+                        o["recurring"]?.let {
+                            val r = it.asObject()
+                            Recurring(
+                                r.long("amount_minor") ?: bad(),
+                                r.str("interval") ?: bad(),
+                                r.long("interval_count")?.toInt() ?: bad(),
+                            )
+                        },
+                    )
+                },
+                restrictedCategory = if (!o.containsKey("restricted_category")) {
+                    null
+                } else {
+                    java.util.Optional.ofNullable(o["restricted_category"]?.let { it as? String ?: bad() })
+                },
             )
         }
     }
@@ -282,7 +311,10 @@ object Vault {
             c.amount == purchase.amountMinor &&
             c.currency == purchase.currency &&
             // Compra que traz installments tem de bater com o desafio.
-            (purchase.installments == null || c.installments == purchase.installments)
+            (purchase.installments == null || c.installments == purchase.installments) &&
+            // A5: assinatura e categoria restrita, quando a compra traz, batem com o desafio (null = nenhuma).
+            (purchase.recurring == null || c.recurring == purchase.recurring.orElse(null)) &&
+            (purchase.restrictedCategory == null || c.category == purchase.restrictedCategory.orElse(null))
         if (!same) throw VaultError("challenge_mismatch", "The approval challenge does not match the purchase.")
         // Sem itens não há o que mostrar nem conferir: recusar, nunca assinar o que a tela não viu.
         if (purchase.items == null || Challenges.itemsHash(purchase.items) != c.items) {

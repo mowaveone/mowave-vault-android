@@ -180,6 +180,37 @@ class StringsAndFormsTest {
     }
 
     @Test
+    fun approvalFormShowsCategoryAndRenewalFromTheChallenge() {
+        val items = VaultTest.ITEMS
+        fun form(category: String?, recurring: Recurring?, locale: String): ApprovalFormState {
+            val challenge = Challenges.encode(
+                ApprovalChallenge(
+                    "vpur_1", 1, "veu_1", "vcard_1", "everyday.mowave.test", 2599, "USD", Challenges.itemsHash(items),
+                    "A".repeat(43), 1796400000, 1, category, recurring,
+                ),
+            )
+            val p = PurchaseForApproval("vpur_1", "requires_approval", 1, "veu_1", "vcard_1", "everyday.mowave.test", 2599, "USD", false, items, challenge)
+            return ApprovalFormState(p, locale = locale, now = now)
+        }
+        val monthly = form(null, Recurring(999, "month", 1), "en")
+        assertEquals("Renews every month at $9.99", monthly.renewalText)
+        assertEquals("When you approve, the store can also charge this amount on each renewal.", monthly.recurringNote)
+        assertNull(monthly.categoryRow)
+        assertEquals("Renews every 3 months at $9.99", form(null, Recurring(999, "month", 3), "en").renewalText)
+        assertEquals("Renews every 2 weeks at $4.99", form(null, Recurring(499, "week", 2), "en").renewalText)
+        assertEquals("Renews every year at $9.99", form(null, Recurring(999, "year", 1), "en").renewalText)
+        assertTrue(form(null, Recurring(999, "month", 3), "pt").renewalText!!.startsWith("Renova a cada 3 meses por "))
+        assertTrue(form(null, Recurring(999, "day", 1), "es").renewalText!!.startsWith("Se renueva cada día por "))
+        val gift = form("gift_cards", null, "en")
+        assertEquals("Category" to "Gift card", gift.categoryRow)
+        assertNull(gift.renewalText)
+        assertNull(gift.recurringNote)
+        assertEquals("Categoria" to "Recarga de celular", form("mobile_top_up", null, "pt").categoryRow)
+        assertEquals("Categoría" to "Moneda de juego", form("game_currency", null, "es").categoryRow)
+        assertEquals("Gift card", VaultStrings.categoryText("en", "gift_cards"))
+    }
+
+    @Test
     fun approvalFormRefusesExpired() {
         val key = SoftwareDeviceKey.generate()
         expectCode("approval_expired") { ApprovalFormState(purchase(false, now.epochSecond), locale = "pt", now = now) }

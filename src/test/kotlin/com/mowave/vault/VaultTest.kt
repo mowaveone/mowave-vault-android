@@ -203,6 +203,58 @@ class VaultTest {
         expectCode("challenge_mismatch") { Vault.checkChallenge(purchase().copy(items = null), now) }
         // installments igual ao desafio (1) passa.
         Vault.checkChallenge(purchase().copy(installments = 1), now)
+        // A5: compra que traz recurring ou restricted_category tem de bater com o desafio (null = nenhuma).
+        val none = java.util.Optional.empty<Recurring>()
+        Vault.checkChallenge(purchase().copy(recurring = none, restrictedCategory = java.util.Optional.empty()), now)
+        expectCode("challenge_mismatch") {
+            Vault.checkChallenge(purchase().copy(recurring = java.util.Optional.of(Recurring(2599, "month", 1))), now)
+        }
+        expectCode("challenge_mismatch") {
+            Vault.checkChallenge(purchase().copy(restrictedCategory = java.util.Optional.of("gift_cards")), now)
+        }
+    }
+
+    @Test
+    fun checksRecurringAndRestrictedCategoryAgainstTheChallenge() {
+        val base = purchase()
+        val signed = Challenges.parse(base.challenge!!)
+        val sub = Recurring(999, "month", 1)
+        val text = Challenges.encode(signed.copy(category = "game_currency", recurring = sub))
+        assertTrue(text.contains("\ncurrency:USD\ncategory:game_currency\nrecurring_amount:999\nrecurring_interval:month\nrecurring_interval_count:1\nitems:"))
+        val p = base.copy(challenge = text)
+        // Sem os campos no JSON não há o que comparar; o que aparece na tela vem do desafio.
+        assertEquals(sub, Vault.checkChallenge(p, now).recurring)
+        Vault.checkChallenge(p.copy(recurring = java.util.Optional.of(sub), restrictedCategory = java.util.Optional.of("game_currency")), now)
+        val wrong = listOf(
+            p.copy(recurring = java.util.Optional.empty()),
+            p.copy(recurring = java.util.Optional.of(sub.copy(amountMinor = 1000))),
+            p.copy(recurring = java.util.Optional.of(sub.copy(interval = "year"))),
+            p.copy(recurring = java.util.Optional.of(sub.copy(intervalCount = 3))),
+            p.copy(restrictedCategory = java.util.Optional.empty()),
+            p.copy(restrictedCategory = java.util.Optional.of("gift_cards")),
+        )
+        for (w in wrong) expectCode("challenge_mismatch") { Vault.checkChallenge(w, now) }
+        // Categoria fora das restritas ou recorrência inválida não vira texto.
+        expectCode("invalid_challenge") { Challenges.encode(signed.copy(category = "subscriptions")) }
+        expectCode("invalid_challenge") { Challenges.encode(signed.copy(recurring = sub.copy(intervalCount = 13))) }
+        expectCode("invalid_challenge") { Challenges.encode(signed.copy(recurring = sub.copy(interval = "fortnight"))) }
+    }
+
+    @Test
+    fun readsRecurringAndRestrictedCategoryFromThePurchaseJson() {
+        val base = """{"id":"vpur_1","status":"requires_approval","attempt":1,"end_user":"veu_1","card":"vcard_1","store":"s.test","amount_minor":999,"currency":"USD""""
+        val absent = PurchaseForApproval.fromJson("$base}")
+        assertNull(absent.recurring)
+        assertNull(absent.restrictedCategory)
+        val nulls = PurchaseForApproval.fromJson("$base,\"recurring\":null,\"restricted_category\":null}")
+        assertEquals(java.util.Optional.empty<Recurring>(), nulls.recurring)
+        assertEquals(java.util.Optional.empty<String>(), nulls.restrictedCategory)
+        val full = PurchaseForApproval.fromJson(
+            "$base,\"recurring\":{\"amount_minor\":999,\"interval\":\"month\",\"interval_count\":3},\"restricted_category\":\"gift_cards\"}",
+        )
+        assertEquals(Recurring(999, "month", 3), full.recurring!!.get())
+        assertEquals("gift_cards", full.restrictedCategory!!.get())
+        expectCode("invalid_purchase") { PurchaseForApproval.fromJson("$base,\"recurring\":{\"interval\":\"month\"}}") }
         expectCode("invalid_challenge") { Vault.checkChallenge(purchase().copy(challenge = "mowave-vault-approval/v1\n"), now) }
     }
 

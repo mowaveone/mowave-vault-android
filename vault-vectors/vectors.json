@@ -379,6 +379,107 @@
     } ],
     "items_hash" : "38bede36f0059c135c200a594bb160848e4b8f51777a1c63d56263a1c260d715",
     "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors03\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors03\nstore:mercado.mowave.test\namount:15638\ncurrency:BRL\ninstallments:6\nitems:38bede36f0059c135c200a594bb160848e4b8f51777a1c63d56263a1c260d715\nnonce:8jW2bzFGB-eW6l_E_YUQvQcvAXgJpTj3n3DRZ-9YR-U\nexpires_at:1796401800"
+  }, {
+    "fields" : {
+      "purchase" : "vpur_vectors04",
+      "attempt" : 1,
+      "end_user" : "veu_vectors01",
+      "card" : "vcard_vectors01",
+      "store" : "everyday.mowave.test",
+      "amount" : 2500,
+      "currency" : "USD",
+      "category" : "gift_cards",
+      "items" : "83d120c19cfa0398e5034efd83f3d4260b8aa1c0d769abd5a20bba42388099bd",
+      "nonce" : "j6jRJ9ycbU3WAsWPGQp-e7aDys3gt2N8hAFdQZttLoE",
+      "expires_at" : 1796402400
+    },
+    "item_list" : [ {
+      "name" : "Gift card 25 USD",
+      "quantity" : 1,
+      "unit_amount_minor" : 2500,
+      "url" : "http://everyday.mowave.test/p/gift-card-25"
+    } ],
+    "items_hash" : "83d120c19cfa0398e5034efd83f3d4260b8aa1c0d769abd5a20bba42388099bd",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors04\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:2500\ncurrency:USD\ncategory:gift_cards\nitems:83d120c19cfa0398e5034efd83f3d4260b8aa1c0d769abd5a20bba42388099bd\nnonce:j6jRJ9ycbU3WAsWPGQp-e7aDys3gt2N8hAFdQZttLoE\nexpires_at:1796402400"
+  }, {
+    "fields" : {
+      "purchase" : "vpur_vectors05",
+      "attempt" : 1,
+      "end_user" : "veu_vectors01",
+      "card" : "vcard_vectors01",
+      "store" : "everyday.mowave.test",
+      "amount" : 999,
+      "currency" : "USD",
+      "recurring" : {
+        "amount_minor" : 999,
+        "interval" : "month",
+        "interval_count" : 1
+      },
+      "items" : "707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0",
+      "nonce" : "KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ",
+      "expires_at" : 1796403000
+    },
+    "item_list" : [ {
+      "name" : "Music streaming monthly plan",
+      "quantity" : 1,
+      "unit_amount_minor" : 999,
+      "url" : "http://everyday.mowave.test/p/music-monthly"
+    } ],
+    "items_hash" : "707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nrecurring_amount:999\nrecurring_interval:month\nrecurring_interval_count:1\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
+  }, {
+    "fields" : {
+      "purchase" : "vpur_vectors06",
+      "attempt" : 1,
+      "end_user" : "veu_vectors01",
+      "card" : "vcard_vectors03",
+      "store" : "mercado.mowave.test",
+      "amount" : 8970,
+      "currency" : "BRL",
+      "recurring" : {
+        "amount_minor" : 8970,
+        "interval" : "month",
+        "interval_count" : 3
+      },
+      "items" : "a4bafca81a384d8de55fdd1cd626b68704a1ed753d88ee211e1d0785a251c572",
+      "nonce" : "vOsyACCyoSY5Lhe7bKaar0UaP_MJ3204pk59ruufOKY",
+      "expires_at" : 1796403600
+    },
+    "item_list" : [ {
+      "name" : "Plano trimestral de café",
+      "quantity" : 1,
+      "unit_amount_minor" : 8970,
+      "url" : "http://mercado.mowave.test/p/clube-cafe"
+    } ],
+    "items_hash" : "a4bafca81a384d8de55fdd1cd626b68704a1ed753d88ee211e1d0785a251c572",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors06\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors03\nstore:mercado.mowave.test\namount:8970\ncurrency:BRL\nrecurring_amount:8970\nrecurring_interval:month\nrecurring_interval_count:3\nitems:a4bafca81a384d8de55fdd1cd626b68704a1ed753d88ee211e1d0785a251c572\nnonce:vOsyACCyoSY5Lhe7bKaar0UaP_MJ3204pk59ruufOKY\nexpires_at:1796403600"
+  }, {
+    "fields" : {
+      "purchase" : "vpur_vectors07",
+      "attempt" : 1,
+      "end_user" : "veu_vectors01",
+      "card" : "vcard_vectors01",
+      "store" : "everyday.mowave.test",
+      "amount" : 499,
+      "currency" : "USD",
+      "category" : "game_currency",
+      "recurring" : {
+        "amount_minor" : 499,
+        "interval" : "week",
+        "interval_count" : 2
+      },
+      "items" : "c4d1f5d333a2ecc14f49597a53cc47fa4ef2bf567307736ae47d0eb48dbbb892",
+      "nonce" : "y5ALJE-jOOR0EaMagk0zHzayzpvZKuBtzQaclrPEN5A",
+      "expires_at" : 1796404200
+    },
+    "item_list" : [ {
+      "name" : "Game pass 500 coins weekly",
+      "quantity" : 1,
+      "unit_amount_minor" : 499,
+      "url" : "http://everyday.mowave.test/p/game-pass"
+    } ],
+    "items_hash" : "c4d1f5d333a2ecc14f49597a53cc47fa4ef2bf567307736ae47d0eb48dbbb892",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors07\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:499\ncurrency:USD\ncategory:game_currency\nrecurring_amount:499\nrecurring_interval:week\nrecurring_interval_count:2\nitems:c4d1f5d333a2ecc14f49597a53cc47fa4ef2bf567307736ae47d0eb48dbbb892\nnonce:y5ALJE-jOOR0EaMagk0zHzayzpvZKuBtzQaclrPEN5A\nexpires_at:1796404200"
   } ],
   "invalid_challenges" : [ {
     "name" : "other header",
@@ -413,6 +514,54 @@
   }, {
     "name" : "installments out of place",
     "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors03\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors03\nstore:mercado.mowave.test\namount:15638\ncurrency:BRL\nitems:38bede36f0059c135c200a594bb160848e4b8f51777a1c63d56263a1c260d715\ninstallments:6\nnonce:8jW2bzFGB-eW6l_E_YUQvQcvAXgJpTj3n3DRZ-9YR-U\nexpires_at:1796401800"
+  }, {
+    "name" : "category not restricted",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors04\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:2500\ncurrency:USD\ncategory:subscriptions\nitems:83d120c19cfa0398e5034efd83f3d4260b8aa1c0d769abd5a20bba42388099bd\nnonce:j6jRJ9ycbU3WAsWPGQp-e7aDys3gt2N8hAFdQZttLoE\nexpires_at:1796402400"
+  }, {
+    "name" : "category empty",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors04\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:2500\ncurrency:USD\ncategory:\nitems:83d120c19cfa0398e5034efd83f3d4260b8aa1c0d769abd5a20bba42388099bd\nnonce:j6jRJ9ycbU3WAsWPGQp-e7aDys3gt2N8hAFdQZttLoE\nexpires_at:1796402400"
+  }, {
+    "name" : "category after items",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors04\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:2500\ncurrency:USD\nitems:83d120c19cfa0398e5034efd83f3d4260b8aa1c0d769abd5a20bba42388099bd\ncategory:gift_cards\nnonce:j6jRJ9ycbU3WAsWPGQp-e7aDys3gt2N8hAFdQZttLoE\nexpires_at:1796402400"
+  }, {
+    "name" : "category before currency",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors04\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:2500\ncategory:gift_cards\ncurrency:USD\nitems:83d120c19cfa0398e5034efd83f3d4260b8aa1c0d769abd5a20bba42388099bd\nnonce:j6jRJ9ycbU3WAsWPGQp-e7aDys3gt2N8hAFdQZttLoE\nexpires_at:1796402400"
+  }, {
+    "name" : "category after recurring",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors07\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:499\ncurrency:USD\nrecurring_amount:499\nrecurring_interval:week\nrecurring_interval_count:2\ncategory:game_currency\nitems:c4d1f5d333a2ecc14f49597a53cc47fa4ef2bf567307736ae47d0eb48dbbb892\nnonce:y5ALJE-jOOR0EaMagk0zHzayzpvZKuBtzQaclrPEN5A\nexpires_at:1796404200"
+  }, {
+    "name" : "recurring without count",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nrecurring_amount:999\nrecurring_interval:month\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
+  }, {
+    "name" : "recurring without amount",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nrecurring_interval:month\nrecurring_interval_count:1\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
+  }, {
+    "name" : "recurring unknown interval",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nrecurring_amount:999\nrecurring_interval:fortnight\nrecurring_interval_count:1\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
+  }, {
+    "name" : "recurring interval in capitals",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nrecurring_amount:999\nrecurring_interval:Month\nrecurring_interval_count:1\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
+  }, {
+    "name" : "recurring interval count zero",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nrecurring_amount:999\nrecurring_interval:month\nrecurring_interval_count:0\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
+  }, {
+    "name" : "recurring interval count above 12",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nrecurring_amount:999\nrecurring_interval:month\nrecurring_interval_count:13\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
+  }, {
+    "name" : "recurring interval count with leading zero",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nrecurring_amount:999\nrecurring_interval:month\nrecurring_interval_count:01\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
+  }, {
+    "name" : "recurring amount zero",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nrecurring_amount:0\nrecurring_interval:month\nrecurring_interval_count:1\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
+  }, {
+    "name" : "recurring amount with leading zero",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nrecurring_amount:0999\nrecurring_interval:month\nrecurring_interval_count:1\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
+  }, {
+    "name" : "recurring lines out of order",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nrecurring_interval:month\nrecurring_amount:999\nrecurring_interval_count:1\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
+  }, {
+    "name" : "recurring after items",
+    "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors05\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:999\ncurrency:USD\nitems:707f24acafb0448c67798565c95b011332063655a7aaaf5976c931576c10b5b0\nrecurring_amount:999\nrecurring_interval:month\nrecurring_interval_count:1\nnonce:KDwmRwNYK-5WZuD1D8uKhJQ_ca7oBxhNExNFnaxZPiQ\nexpires_at:1796403000"
   } ],
   "device" : {
     "private_d" : "D6rN8XMoQxJLAYgVl8CD7xsHk39vN-aCTBZz2jfo2y4",
