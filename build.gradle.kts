@@ -117,6 +117,11 @@ signing {
     }
 }
 
+// Cada pacote sai só com a versão atual: sem isso a pasta guarda versões antigas e o Central recusa o zip inteiro.
+tasks.matching { it.name == "publishReleasePublicationToCentralBundleRepository" }.configureEach {
+    doFirst { delete(layout.buildDirectory.dir("central-bundle")) }
+}
+
 tasks.register<Zip>("centralBundle") {
     group = "publishing"
     description = "Zip no formato do Central Portal, com POM, AAR, fontes, javadoc, assinaturas e somas."
