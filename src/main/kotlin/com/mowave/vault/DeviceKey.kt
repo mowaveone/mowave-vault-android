@@ -175,3 +175,56 @@ class SoftwareDeviceKey private constructor(private var pair: KeyPair?) : Device
         fun fromKeyPair(pair: KeyPair): SoftwareDeviceKey = SoftwareDeviceKey(pair)
     }
 }
+
+/**
+ * Device keys a card lists in `dkh` (card envelope version 2): the hash of each P-256 public key,
+ * SHA-256 of the SPKI bytes in base64url without padding. The executor pays only when the key
+ * that approved the purchase is in that list.
+ */
+object DeviceKeys {
+    /** Most keys a card lists, the same as the active devices an end user can have. */
+    const val MAX = 5
+
+    // Cabeçalho DER do SPKI P-256 com ponto não comprimido; o hash é sobre estes 91 bytes.
+    private val P256_SPKI_PREFIX = byteArrayOf(
+        0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86.toByte(), 0x48, 0xce.toByte(), 0x3d, 0x02, 0x01, 0x06, 0x08, 0x2a,
+        0x86.toByte(), 0x48, 0xce.toByte(), 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00, 0x04,
+    )
+
+    /** Hash of one device public key (SPKI DER). */
+    @JvmStatic
+    fun hash(spki: ByteArray): String {
+        val ok = spki.size == 91 && P256_SPKI_PREFIX.indices.all { spki[it] == P256_SPKI_PREFIX[it] } && try {
+            // KeyFactory recusa ponto fora da curva.
+            val pub = java.security.KeyFactory.getInstance("EC").generatePublic(java.security.spec.X509EncodedKeySpec(spki))
+            Envelopes.isP256((pub as? java.security.interfaces.ECPublicKey)?.params)
+        } catch (e: Exception) {
+            false
+        }
+        if (!ok) throw VaultError("invalid_device_key", "A device key is not an uncompressed P-256 SPKI.")
+        return Bytes.b64url(Bytes.sha256(spki))
+    }
+
+    /** Hash of one device public key given as SPKI in base64url. */
+    @JvmStatic
+    fun hash(spkiB64url: String): String {
+        val spki = try {
+            Bytes.fromB64url(spkiB64url)
+        } catch (e: Exception) {
+            throw VaultError("invalid_device_key", "A device key is not an uncompressed P-256 SPKI.")
+        }
+        return hash(spki)
+    }
+
+    /** The `dkh` list: hashes in the order given, repeats removed, 1 to [MAX]. */
+    @JvmStatic
+    fun hashes(spkis: List<ByteArray>): List<String> {
+        if (spkis.isEmpty()) {
+            throw VaultError("device_key_required", "Pass at least one device key that can approve purchases with this card.")
+        }
+        val out = LinkedHashSet<String>()
+        for (k in spkis) out.add(hash(k))
+        if (out.size > MAX) throw VaultError("too_many_device_keys", "A card lists at most $MAX device keys.")
+        return out.toList()
+    }
+}

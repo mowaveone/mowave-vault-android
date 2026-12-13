@@ -98,10 +98,18 @@ class CardFormState @JvmOverloads constructor(
 
     /**
      * Validates and encrypts. On success clears the fields and returns the body for
-     * POST /v1/vault/cards. On a problem sets [errors] and throws the [VaultError].
+     * POST /v1/vault/cards. On a problem sets [errors] and throws the [VaultError]. [device] and
+     * [otherDeviceKeys] are the device keys allowed to approve purchases with the card (see Vault.encryptCard).
      */
     @JvmOverloads
-    fun submit(encryptionKey: EncryptionKey, endUser: String, nickname: String? = null, now: Instant = Instant.now()): CardEnrollment {
+    fun submit(
+        encryptionKey: EncryptionKey,
+        endUser: String,
+        device: DeviceKey,
+        otherDeviceKeys: List<String> = emptyList(),
+        nickname: String? = null,
+        now: Instant = Instant.now(),
+    ): CardEnrollment {
         if (busy) throw VaultError("busy", "Already saving.")
         val exp = Cards.parseExpiry(expiry)
         val trimmed = name.trim()
@@ -114,7 +122,7 @@ class CardFormState @JvmOverloads constructor(
         busy = true
         errorTexts.clear()
         try {
-            val enrollment = Vault.encryptCard(encryptionKey, endUser, card, consentAccepted, now, nickname, now)
+            val enrollment = Vault.encryptCard(encryptionKey, endUser, card, consentAccepted, device, otherDeviceKeys, now, nickname, now)
             clear()
             return enrollment
         } catch (e: VaultError) {
@@ -184,8 +192,15 @@ class ApprovalFormState @JvmOverloads constructor(
     val itemLines: List<String> get() = purchase.items.orEmpty().map { "${it.quantity} × ${it.name}" }
     val cvvRequired: Boolean get() = purchase.cvvRequired
 
-    /** Shown above the total when the store price went up and this is a new challenge, or null. */
-    val priceChangedNotice: String? get() = if (purchase.priceChanged) VaultStrings.text(locale, "approve_price_changed", business) else null
+    /**
+     * Shown above the total when this is a new challenge because the store price or the installment
+     * interest went up, or null.
+     */
+    val priceChangedNotice: String? get() = when {
+        purchase.approvalReason == "installment_interest" -> VaultStrings.text(locale, "approve_installment_interest", business)
+        purchase.priceChanged -> VaultStrings.text(locale, "approve_price_changed", business)
+        else -> null
+    }
 
     var cvv: String = ""
         private set

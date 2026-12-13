@@ -57,7 +57,7 @@ data class SignedRevocation(val byDevice: String, val issuedAt: Long, val signat
 }
 
 // Mandato e revogação assinados pelo aparelho (mowave-vault-mandate/v1 e mowave-vault-revoke/v1),
-// montados igual ao vault-core, byte a byte.
+// montados igual ao servidor, byte a byte.
 object Mandates {
     const val MANDATE_HEADER = "mowave-vault-mandate/v1"
     const val REVOKE_HEADER = "mowave-vault-revoke/v1"

@@ -79,17 +79,26 @@ internal class SealRandomness(
     val iv: ByteArray,
 )
 
-/** Vault envelope v1 (R-VLT-7), byte compatible with libs/vault-core and the web SDK. */
+/**
+ * Vault envelope, byte compatible with the server and the web SDK. Version 1 for contacts and
+ * CVVs, version 2 for cards: same key wrap, the version goes into the content AAD.
+ */
 object Envelopes {
     const val VERSION = 1
+
+    /** Card envelope version: the card carries the authorized device key hashes (`dkh`). */
+    const val CARD_VERSION = 2
     const val ALG = "ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM"
     const val MLKEM768_PUBLIC_BYTES = 1184
     private const val MAX_PLAINTEXT = 1024
     private val KID = Regex("^[\\x21-\\x7e]{1,128}$")
     private val secureRandom by lazy { SecureRandom() }
 
+    /** Content AAD. The version is in it, so the envelope cannot be relabeled to another version. */
     @JvmStatic
-    fun aad(kind: String, kid: String, binding: String): ByteArray = Bytes.utf8("mowave-vault/v1|$ALG|$kind|$kid|$binding")
+    @JvmOverloads
+    fun aad(kind: String, kid: String, binding: String, version: Int = VERSION): ByteArray =
+        Bytes.utf8("mowave-vault/v$version|$ALG|$kind|$kid|$binding")
 
     @JvmStatic
     fun wrapAad(kid: String): ByteArray = Bytes.utf8("mowave-vault/v1/wrap|$ALG|$kid")
@@ -206,12 +215,24 @@ object Envelopes {
     /**
      * Seals [plaintext] for the organization key and returns the envelope JSON the API expects in
      * `envelope` (cards, contacts) or `cvv` (approval). Only the MoWave executor can open it.
+     * [version] 2 is for cards only.
      */
     @JvmStatic
-    fun seal(key: EncryptionKey, kind: EnvelopeKind, binding: String, plaintext: ByteArray): String =
-        seal(key, kind.wire, binding, plaintext, null)
+    @JvmOverloads
+    fun seal(key: EncryptionKey, kind: EnvelopeKind, binding: String, plaintext: ByteArray, version: Int = VERSION): String =
+        seal(key, kind.wire, binding, plaintext, null, version)
 
-    internal fun seal(key: EncryptionKey, kind: String, binding: String, plaintext: ByteArray, rnd: SealRandomness?): String {
+    internal fun seal(
+        key: EncryptionKey,
+        kind: String,
+        binding: String,
+        plaintext: ByteArray,
+        rnd: SealRandomness?,
+        version: Int = VERSION,
+    ): String {
+        if (version != VERSION && !(version == CARD_VERSION && kind == EnvelopeKind.CARD.wire)) {
+            throw VaultError("unsupported_envelope_version", "Version 2 envelopes are for cards only.")
+        }
         if (plaintext.isEmpty() || plaintext.size > MAX_PLAINTEXT) {
             throw VaultError("invalid_plaintext", "Nothing to encrypt, or too much.")
         }
@@ -235,10 +256,10 @@ object Envelopes {
             val wrapIv = rnd?.wrapIv?.copyOf() ?: ByteArray(12).also { secureRandom.nextBytes(it) }
             val wk = Bytes.concat(wrapIv, gcm(Cipher.ENCRYPT_MODE, kek, wrapIv, dek, wrapAad(k.kid)))
             val iv = rnd?.iv?.copyOf() ?: ByteArray(12).also { secureRandom.nextBytes(it) }
-            val ct = gcm(Cipher.ENCRYPT_MODE, dek, iv, plaintext, aad(kind, k.kid, binding))
-            // Mesma ordem de campos do vault-core.
+            val ct = gcm(Cipher.ENCRYPT_MODE, dek, iv, plaintext, aad(kind, k.kid, binding, version))
+            // Mesma ordem de campos do servidor.
             return Json.obj(
-                "v" to VERSION,
+                "v" to version,
                 "alg" to ALG,
                 "kid" to k.kid,
                 "epk" to Bytes.b64url(epk),

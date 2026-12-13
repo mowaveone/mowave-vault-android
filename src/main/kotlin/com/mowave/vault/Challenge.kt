@@ -39,7 +39,7 @@ data class PurchaseItem(
     val url: String? = null,
 )
 
-// Lido igual ao vault-core e um pouco mais estrito, como o SDK web.
+// Lido igual ao servidor e um pouco mais estrito, como o SDK web.
 object Challenges {
     const val HEADER = "mowave-vault-approval/v1"
     private val BASE = listOf("purchase", "attempt", "end_user", "card", "store", "amount", "currency")
@@ -70,7 +70,7 @@ object Challenges {
         return n
     }
 
-    // Ordem fixa do vault-core: installments (acima de 1), category (só restritas) e a recorrência
+    // Ordem fixa do servidor: installments (acima de 1), category (só restritas) e a recorrência
     // logo depois de currency. Sem elas o texto é o mesmo de antes, byte a byte.
     private fun fields(c: ApprovalChallenge): List<Pair<String, Any>> {
         if (c.installments < 1) throw bad()

@@ -135,6 +135,93 @@ class VectorsTest {
         expectCode("invalid_encryption_key") { EncryptionKey.fromJson("not json") }
     }
 
+    private val cardV2: Map<String, Any?> get() = V.objOrNull("card_v2")!!
+
+    @Suppress("UNCHECKED_CAST")
+    private fun Map<String, Any?>.objs(key: String): List<Map<String, Any?>> = this[key] as List<Map<String, Any?>>
+
+    @Test
+    fun cardV2VersionAndLimit() {
+        assertEquals(cardV2.long("version")!!.toInt(), Envelopes.CARD_VERSION)
+        assertEquals(cardV2.long("max_device_keys")!!.toInt(), DeviceKeys.MAX)
+    }
+
+    @Test
+    fun cardV2DeviceKeyHashes() {
+        val keys = cardV2.objs("device_keys")
+        assertEquals(2, keys.size)
+        for (k in keys) {
+            assertEquals(k.str("key_hash"), DeviceKeys.hash(k.str("public_spki")!!))
+            assertEquals(k.str("key_hash"), DeviceKeys.hash(d(k.str("public_spki")!!)))
+        }
+    }
+
+    @Test
+    fun cardV2PayloadsByteForByte() {
+        val payloads = cardV2.objs("payloads")
+        assertEquals(2, payloads.size)
+        for (p in payloads) {
+            val input = p.objOrNull("input")!!
+            @Suppress("UNCHECKED_CAST")
+            val spkis = (input["device_public_keys"] as List<String>).map { d(it) }
+            val card = CardInput(input.str("number")!!, input.long("exp_month")!!.toInt(), input.long("exp_year")!!.toInt(), input.str("name"))
+            assertEquals(p.str("plaintext"), Cards.plaintext(card, DeviceKeys.hashes(spkis)))
+        }
+    }
+
+    @Test
+    fun cardV2RefusesZeroOrTooManyKeys() {
+        expectCode("device_key_required") { DeviceKeys.hashes(emptyList()) }
+        val six = (1..6).map { SoftwareDeviceKey.generate().publicKeySpki() }
+        expectCode("too_many_device_keys") { DeviceKeys.hashes(six) }
+        // Repetidas não contam: cinco distintas mais uma repetida cabem.
+        assertEquals(5, DeviceKeys.hashes(six.take(5) + six[0]).size)
+        expectCode("invalid_device_key") { DeviceKeys.hash(d(KEY.p256PublicKey).copyOf(60)) }
+        expectCode("invalid_device_key") { DeviceKeys.hash("not base64url!") }
+    }
+
+    @Test
+    fun cardV2Aad() {
+        val a = cardV2.objOrNull("aad")!!
+        assertEquals(a.str("aad"), String(Envelopes.aad(a.str("kind")!!, a.str("kid")!!, a.str("binding")!!, 2), Charsets.UTF_8))
+    }
+
+    @Test
+    fun cardV2SealByteForByte() {
+        val s = cardV2.objOrNull("seal")!!
+        val i = s.objOrNull("intermediate")!!
+        val kid = s.str("kid")!!
+        assertEquals(i.str("aad"), String(Envelopes.aad(s.str("kind")!!, kid, s.str("binding")!!, 2), Charsets.UTF_8))
+        val json = Envelopes.seal(KEY, s.str("kind")!!, s.str("binding")!!, Bytes.utf8(s.str("plaintext")!!), rnd(s), 2)
+        assertEquals(s.str("envelope"), json)
+        val e = Json.parse(json).asObject()
+        assertEquals(i.str("ct"), e.str("ct"))
+        assertEquals(i.str("wk"), e.str("wk"))
+        assertEquals(i.str("kem_shared_secret"), Bytes.b64url(MLKEMExtractor(TestSupport.kemPrivate()).extractSecret(d(i.str("kem_ciphertext")!!))))
+    }
+
+    @Test
+    fun sealsVersion2OnlyForCards() {
+        val plain = Bytes.utf8("1")
+        expectCode("unsupported_envelope_version") { Envelopes.seal(KEY, EnvelopeKind.CONTACT, "veu_1", plain, 2) }
+        expectCode("unsupported_envelope_version") { Envelopes.seal(KEY, EnvelopeKind.CVV, "a:1", plain, 2) }
+        expectCode("unsupported_envelope_version") { Envelopes.seal(KEY, EnvelopeKind.CARD, "veu_1", plain, 3) }
+    }
+
+    @Test
+    fun cardV2OpenVectors() {
+        val opens = cardV2.objs("open")
+        assertEquals(4, opens.size)
+        for (o in opens) {
+            val plaintext = o.str("plaintext")
+            if (plaintext != null) {
+                assertEquals(o.str("name"), plaintext, TestSupport.openEnvelope(o.str("envelope")!!, o.str("kind")!!, o.str("binding")!!))
+            } else {
+                assertOpenFails(o.str("envelope")!!, o.str("kind")!!, o.str("binding")!!, o.str("error")!!)
+            }
+        }
+    }
+
     private fun assertOpenFails(json: String, kind: String, binding: String, error: String = "invalid_envelope") {
         try {
             TestSupport.openEnvelope(json, kind, binding)

@@ -12,7 +12,7 @@ The SDK is on Maven Central. Add it to your app module:
 
 ```kotlin
 dependencies {
-    implementation("com.mowaveone:vault-android:0.1.1")
+    implementation("com.mowaveone:vault-android:0.1.2")
 }
 ```
 
@@ -20,7 +20,7 @@ To build it from source:
 
 ```sh
 ./gradlew assembleRelease        # build/outputs/aar/vault-android-release.aar
-./gradlew publishToMavenLocal    # com.mowaveone:vault-android:0.1.1 in mavenLocal()
+./gradlew publishToMavenLocal    # com.mowaveone:vault-android:0.1.2 in mavenLocal()
 ```
 
 You can also include the folder as a Gradle module of your app. The only runtime dependency is `org.bouncycastle:bcprov-jdk18on:1.87`.
@@ -40,7 +40,7 @@ nameField.text = form.onNameChange(typed)
 form.onConsentChange(checkbox.isChecked)           // starts unchecked
 
 try {
-    val enrollment = form.submit(encryptionKey, endUser = "veu_...")
+    val enrollment = form.submit(encryptionKey, endUser = "veu_...", device = device)  // device: this end user's KeystoreDeviceKey
     yourApi.post("/cards", enrollment.toJson())    // body for POST /v1/vault/cards
 } catch (e: VaultError) {
     // form.errors has the translated text for each field (NUMBER, EXPIRY, NAME, CONSENT)
@@ -52,8 +52,10 @@ try {
 The SDK ships no UI widgets. It has no Jetpack Compose dependency so the AAR stays small and builds anywhere; build your screen with Views or Compose on top of `CardFormState`, `ApprovalFormState` and `VaultStrings`. With your own logic, `Vault.encryptCard` does the same with the same consent rule:
 
 ```kotlin
-val enrollment = Vault.encryptCard(encryptionKey, endUser, CardInput(number, expMonth, expYear, name), consentAccepted = true)
+val enrollment = Vault.encryptCard(encryptionKey, endUser, CardInput(number, expMonth, expYear, name), consentAccepted = true, device = device)
 ```
+
+The card is encrypted as envelope version 2. The encrypted content lists the device keys allowed to approve purchases with this card, so the MoWave executor pays only when the key that approved the purchase (or signed the end user's limits) is in that list, and nobody can change the list without encrypting the card again. By default the list holds the key of this device, the one that approves purchases, so create it first (see Register the device). `otherDeviceKeys` takes the public keys (`public_key` of each registration, SPKI in base64url) of the same end user's other devices, up to 5 keys in all with repeats removed. More than 5 throws `too_many_device_keys` and a key that is not a P-256 SPKI throws `invalid_device_key`, and nothing is encrypted. A new or replaced device is not in the list, so ask the end user to save the card again on it. Cards saved in version 1 keep working until the cutoff MoWave announces and then ask for a new save.
 
 `Vault.encryptContact` does the same for the delivery contact (`POST /v1/vault/contacts`).
 
@@ -85,7 +87,7 @@ val approval = sheet.approve(device, deviceId, encryptionKey)               // o
 yourApi.post("/purchases/${purchase.id}/approve", approval.toJson())
 ```
 
-Everything on the screen comes from the challenge the device signs. A purchase whose id, attempt, end user, card, store, amount, currency or items differ from it is refused, and so is an expired one. When the store needs the security code it is encrypted for that purchase and attempt only and never kept; when the store does not ask for it, it never leaves the device. Headless use goes through `Vault.checkChallenge` and `Vault.approvePurchase`. If the store showed a higher price, the purchase comes back to `requires_approval` with the store price in the items, a new challenge and `price_changed` true; show `sheet.priceChangedNotice` above the total and sign that challenge as it came. A purchase in any other status, `outcome_unknown` included, is never signed.
+Everything on the screen comes from the challenge the device signs. A purchase whose id, attempt, end user, card, store, amount, currency or items differ from it is refused, and so is an expired one. When the store needs the security code it is encrypted for that purchase and attempt only and never kept; when the store does not ask for it, it never leaves the device. Headless use goes through `Vault.checkChallenge` and `Vault.approvePurchase`. If the store showed a higher price, the purchase comes back to `requires_approval` with the store price in the items, a new challenge and `price_changed` true; show `sheet.priceChangedNotice` above the total and sign that challenge as it came. When the installment interest goes above the approved total it comes back the same way with `approval.reason` `installment_interest` (`approvalReason`), the same installments and the new total, and `priceChangedNotice` says the interest went above what the end user approved. A purchase in any other status, `outcome_unknown` included, is never signed.
 
 For a purchase paid in installments the challenge carries the number (the `installments` line, present only above 1) and the total is the most the end user pays including interest. Show `sheet.installmentsRow` (label and number, read from the signed challenge and never from the purchase JSON) and `sheet.installmentsNote` under the total; both are null when paid at once. While the purchase is `processing`, `stage` is `awaiting_bank` when the end user has to approve the payment in their bank app; show them `VaultStrings.text(locale, "awaiting_bank")`.
 

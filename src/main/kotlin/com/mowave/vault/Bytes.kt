@@ -9,7 +9,7 @@ internal object Bytes {
 
     fun b64url(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
 
-    /** Decodifica; recusa `=`, `+`, `/` e qualquer coisa fora do alfabeto, como o vault-core. */
+    /** Decodifica; recusa `=`, `+`, `/` e qualquer coisa fora do alfabeto, como o servidor. */
     fun fromB64url(text: String): ByteArray {
         if (text.length % 4 == 1 || !B64_TEXT.matches(text)) throw VaultError("invalid_base64", "Not base64url.")
         return try {

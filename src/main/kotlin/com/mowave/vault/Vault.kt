@@ -69,6 +69,8 @@ data class PurchaseForApproval(
     val challenge: String? = null,
     /** True when the store showed a higher price: the items and the challenge carry the store price. */
     val priceChanged: Boolean = false,
+    /** `approval.reason`: new, price_changed or installment_interest (the installment interest went above the approved total). */
+    val approvalReason: String? = null,
     /** Installments, 1 when paid at once, null when the JSON did not carry it. The approval screen shows the number from the signed challenge. */
     val installments: Int? = null,
     /** queued, running, paying or awaiting_bank, only while status is processing. awaiting_bank: the end user approves the payment in their bank app. */
@@ -108,6 +110,7 @@ data class PurchaseForApproval(
                 items = items,
                 challenge = o.objOrNull("approval")?.str("challenge"),
                 priceChanged = o.bool("price_changed") ?: false,
+                approvalReason = o.objOrNull("approval")?.str("reason"),
                 installments = o.long("installments")?.toInt(),
                 stage = o.str("stage"),
                 recurring = if (!o.containsKey("recurring")) {
@@ -150,7 +153,10 @@ object Vault {
 
     /**
      * Validates and encrypts the card for [endUser]. Nothing is encrypted unless the end user
-     * ticked the consent ([consentAccepted]).
+     * ticked the consent ([consentAccepted]). The card goes out as envelope version 2 and lists the
+     * device keys allowed to approve purchases with it: [device], the key of this device, and
+     * [otherDeviceKeys], public keys (SPKI in base64url) of the same end user's other devices, up to
+     * 5 in all. A device that is not in the list needs the card saved again on it.
      */
     @JvmStatic
     @JvmOverloads
@@ -159,6 +165,8 @@ object Vault {
         endUser: String,
         card: CardInput,
         consentAccepted: Boolean,
+        device: DeviceKey,
+        otherDeviceKeys: List<String> = emptyList(),
         consentAcceptedAt: Instant? = null,
         nickname: String? = null,
         now: Instant = Instant.now(),
@@ -171,13 +179,26 @@ object Vault {
         if (nickname != null && (nickname.isBlank() || nickname.length > 64)) {
             throw VaultError("invalid_nickname", "nickname has 1 to 64 characters.")
         }
-        val plain = Bytes.utf8(Cards.plaintext(card))
+        val dkh = deviceKeyHashes(device, otherDeviceKeys)
+        val plain = Bytes.utf8(Cards.plaintext(card, dkh))
         try {
-            val envelope = Envelopes.seal(encryptionKey, EnvelopeKind.CARD, endUser, plain)
+            val envelope = Envelopes.seal(encryptionKey, EnvelopeKind.CARD, endUser, plain, Envelopes.CARD_VERSION)
             return CardEnrollment(endUser, envelope, Consent(VaultStrings.CONSENT_VERSION, ISO.format(consentAcceptedAt ?: now)), nickname)
         } finally {
             Bytes.wipe(plain)
         }
+    }
+
+    /** Chave deste aparelho primeiro, depois as outras; base64url inválido vira invalid_device_key. */
+    private fun deviceKeyHashes(device: DeviceKey, others: List<String>): List<String> {
+        val spkis = listOf(device.publicKeySpki()) + others.map {
+            try {
+                Bytes.fromB64url(it)
+            } catch (e: Exception) {
+                throw VaultError("invalid_device_key", "A device key is not an uncompressed P-256 SPKI.")
+            }
+        }
+        return DeviceKeys.hashes(spkis)
     }
 
     private val CONTACT_FIELDS: List<Pair<String, (ContactInput) -> String?>> = listOf(
@@ -354,7 +375,7 @@ object Vault {
                 Bytes.wipe(plain)
             }
         }
-        // CVV mandado sem a loja pedir é descartado (R-VLT-3): nem sai do aparelho.
+        // CVV mandado sem a loja pedir é descartado: nem sai do aparelho.
         val signature = deviceKey.sign(Bytes.utf8(purchase.challenge!!))
         if (signature.size != 64) throw VaultError("invalid_signature", "The device key must return a raw 64 byte signature.")
         return Approval(deviceId, Bytes.b64url(signature), sealedCvv)

@@ -1,5 +1,7 @@
 package com.mowave.vault
 
+import com.mowave.vault.TestSupport.DEVICE
+import com.mowave.vault.TestSupport.DKH
 import com.mowave.vault.TestSupport.KEY
 import com.mowave.vault.TestSupport.d
 import com.mowave.vault.TestSupport.expectCode
@@ -30,7 +32,7 @@ class VaultTest {
     @Test
     fun encryptsCardWithConsentVersionAndTime() {
         val at = Instant.parse("2026-12-04T11:59:00Z")
-        val e = Vault.encryptCard(KEY, "veu_1", card, consentAccepted = true, consentAcceptedAt = at, nickname = "Work", now = now)
+        val e = Vault.encryptCard(KEY, "veu_1", card, consentAccepted = true, device = DEVICE, consentAcceptedAt = at, nickname = "Work", now = now)
         assertEquals(Consent(VaultStrings.CONSENT_VERSION, "2026-12-04T11:59:00.000Z"), e.consent)
         assertTrue(e.consent.accepted)
         assertEquals("Work", e.nickname)
@@ -41,16 +43,43 @@ class VaultTest {
         assertEquals(e.envelope, parsed.str("envelope"))
         assertEquals(mapOf("accepted" to true, "version" to "2026-12-04", "accepted_at" to "2026-12-04T11:59:00.000Z"), parsed["consent"])
         assertEquals(KEY.kid, Json.parse(e.envelope).asObject().str("kid"))
-        assertEquals("""{"number":"4000000000000010","exp_month":12,"exp_year":2030,"name":"Ana Souza"}""", openEnvelope(e.envelope, "card", "veu_1"))
+        assertEquals("""{"number":"4000000000000010","exp_month":12,"exp_year":2030,"name":"Ana Souza","dkh":["$DKH"]}""", openEnvelope(e.envelope, "card", "veu_1"))
         // O envelope de um usuário final não abre como de outro.
         openFails(e.envelope, "card", "veu_2")
         assertFalse(card.toString().contains("4000"))
     }
 
     @Test
+    fun cardListsThisDeviceFirstThenOtherKeysWithoutRepeats() {
+        val other = SoftwareDeviceKey.generate()
+        val otherHash = Bytes.b64url(Bytes.sha256(other.publicKeySpki()))
+        val e = Vault.encryptCard(KEY, "veu_1", card, consentAccepted = true, device = DEVICE, otherDeviceKeys = listOf(other.publicKey(), DEVICE.publicKey(), other.publicKey()), now = now)
+        assertEquals(2L, Json.parse(e.envelope).asObject().long("v"))
+        val plain = Json.parse(openEnvelope(e.envelope, "card", "veu_1")).asObject()
+        assertEquals(listOf(DKH, otherHash), plain["dkh"])
+        // O cartão v2 não abre como contato.
+        openFails(e.envelope, "contact", "veu_1")
+    }
+
+    @Test
+    fun cardRefusesMoreThanFiveDeviceKeysOrABadKey() {
+        val others = (1..5).map { SoftwareDeviceKey.generate().publicKey() }
+        expectCode("too_many_device_keys") {
+            Vault.encryptCard(KEY, "veu_1", card, consentAccepted = true, device = DEVICE, otherDeviceKeys = others, now = now)
+        }
+        Vault.encryptCard(KEY, "veu_1", card, consentAccepted = true, device = DEVICE, otherDeviceKeys = others.take(4), now = now)
+        expectCode("invalid_device_key") {
+            Vault.encryptCard(KEY, "veu_1", card, consentAccepted = true, device = DEVICE, otherDeviceKeys = listOf("AAAA"), now = now)
+        }
+        expectCode("invalid_device_key") {
+            Vault.encryptCard(KEY, "veu_1", card, consentAccepted = true, device = DEVICE, otherDeviceKeys = listOf("@@"), now = now)
+        }
+    }
+
+    @Test
     fun encryptsNothingWithoutConsent() {
-        expectCode("consent_required") { Vault.encryptCard(KEY, "veu_1", card, consentAccepted = false) }
-        expectCode("missing_end_user") { Vault.encryptCard(KEY, "", card, consentAccepted = true, now = now) }
+        expectCode("consent_required") { Vault.encryptCard(KEY, "veu_1", card, consentAccepted = false, device = DEVICE) }
+        expectCode("missing_end_user") { Vault.encryptCard(KEY, "", card, consentAccepted = true, device = DEVICE, now = now) }
     }
 
     @Test
@@ -66,19 +95,19 @@ class VaultTest {
             CardInput("4000000000000010", 12, 2030, "Ana\u0007") to "invalid_name",
         )
         for ((c, code) in cases) {
-            val err = expectCode(code) { Vault.encryptCard(KEY, "veu_1", c, consentAccepted = true, now = now) }
+            val err = expectCode(code) { Vault.encryptCard(KEY, "veu_1", c, consentAccepted = true, device = DEVICE, now = now) }
             assertFalse(Regex("\\d{6}").containsMatchIn(err.message!!))
             assertFalse(err.toString().contains("4000000000000"))
         }
-        expectCode("invalid_nickname") { Vault.encryptCard(KEY, "veu_1", card, consentAccepted = true, nickname = " ", now = now) }
+        expectCode("invalid_nickname") { Vault.encryptCard(KEY, "veu_1", card, consentAccepted = true, device = DEVICE, nickname = " ", now = now) }
         // Mês corrente ainda vale.
-        Vault.encryptCard(KEY, "veu_1", CardInput("4000000000000010", 12, 2026), consentAccepted = true, now = now)
+        Vault.encryptCard(KEY, "veu_1", CardInput("4000000000000010", 12, 2026), consentAccepted = true, device = DEVICE, now = now)
     }
 
     @Test
     fun keepsNonAsciiNamesRawInThePlaintext() {
-        val e = Vault.encryptCard(KEY, "veu_1", CardInput("6363680000000015", 7, 2029, "José \"Zé\" Conceição"), consentAccepted = true, now = now)
-        assertEquals("""{"number":"6363680000000015","exp_month":7,"exp_year":2029,"name":"José \"Zé\" Conceição"}""", openEnvelope(e.envelope, "card", "veu_1"))
+        val e = Vault.encryptCard(KEY, "veu_1", CardInput("6363680000000015", 7, 2029, "José \"Zé\" Conceição"), consentAccepted = true, device = DEVICE, now = now)
+        assertEquals("""{"number":"6363680000000015","exp_month":7,"exp_year":2029,"name":"José \"Zé\" Conceição","dkh":["$DKH"]}""", openEnvelope(e.envelope, "card", "veu_1"))
     }
 
     @Test
@@ -255,6 +284,13 @@ class VaultTest {
         assertEquals(Recurring(999, "month", 3), full.recurring!!.get())
         assertEquals("gift_cards", full.restrictedCategory!!.get())
         expectCode("invalid_purchase") { PurchaseForApproval.fromJson("$base,\"recurring\":{\"interval\":\"month\"}}") }
+        // Motivo da aprovação lido de approval.reason; sem ele fica nulo.
+        assertNull(absent.approvalReason)
+        assertEquals(
+            "installment_interest",
+            PurchaseForApproval.fromJson("$base,\"approval\":{\"challenge\":\"x\",\"reason\":\"installment_interest\"}}")
+                .approvalReason,
+        )
         expectCode("invalid_challenge") { Vault.checkChallenge(purchase().copy(challenge = "mowave-vault-approval/v1\n"), now) }
     }
 

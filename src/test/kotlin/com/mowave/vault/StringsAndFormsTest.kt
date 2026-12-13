@@ -1,5 +1,7 @@
 package com.mowave.vault
 
+import com.mowave.vault.TestSupport.DEVICE
+import com.mowave.vault.TestSupport.DKH
 import com.mowave.vault.TestSupport.KEY
 import com.mowave.vault.TestSupport.d
 import com.mowave.vault.TestSupport.expectCode
@@ -84,15 +86,15 @@ class StringsAndFormsTest {
         f.onExpiryChange("1230")
         f.onNameChange("  Ana Souza ")
         // Sem consentimento: nada é cifrado e o erro aparece no consentimento.
-        expectCode("consent_required") { f.submit(KEY, "veu_1", now = now) }
+        expectCode("consent_required") { f.submit(KEY, "veu_1", DEVICE, now = now) }
         assertEquals(mapOf(CardFormState.Field.CONSENT to "To save the card, allow it above."), f.errors)
         assertEquals("4000 0000 0000 0010", f.number)
         f.onConsentChange(true)
         assertTrue(f.errors.isEmpty())
-        val e = f.submit(KEY, "veu_1", nickname = "Personal", now = now)
+        val e = f.submit(KEY, "veu_1", DEVICE, nickname = "Personal", now = now)
         assertEquals("Personal", e.nickname)
         assertEquals("2026-12-04T12:00:00.000Z", e.consent.acceptedAt)
-        assertEquals("""{"number":"4000000000000010","exp_month":12,"exp_year":2030,"name":"Ana Souza"}""", openEnvelope(e.envelope, "card", "veu_1"))
+        assertEquals("""{"number":"4000000000000010","exp_month":12,"exp_year":2030,"name":"Ana Souza","dkh":["$DKH"]}""", openEnvelope(e.envelope, "card", "veu_1"))
         assertEquals("", f.number)
         assertEquals("", f.expiry)
         assertEquals("", f.name)
@@ -105,23 +107,23 @@ class StringsAndFormsTest {
         f.onConsentChange(true)
         f.onNumberChange("4000000000000011")
         f.onExpiryChange("1230")
-        expectCode("invalid_card_number") { f.submit(KEY, "veu_1", now = now) }
+        expectCode("invalid_card_number") { f.submit(KEY, "veu_1", DEVICE, now = now) }
         assertEquals("Revisa el número de la tarjeta.", f.errors[CardFormState.Field.NUMBER])
         f.onNumberChange("1234567812345670")
-        expectCode("card_not_supported") { f.submit(KEY, "veu_1", now = now) }
+        expectCode("card_not_supported") { f.submit(KEY, "veu_1", DEVICE, now = now) }
         assertEquals("Esta marca de tarjeta no se acepta.", f.errors[CardFormState.Field.NUMBER])
         f.onNumberChange("4000000000000010")
         f.onExpiryChange("1126")
-        expectCode("card_expired") { f.submit(KEY, "veu_1", now = now) }
+        expectCode("card_expired") { f.submit(KEY, "veu_1", DEVICE, now = now) }
         assertEquals("Esta tarjeta está vencida.", f.errors[CardFormState.Field.EXPIRY])
         f.onExpiryChange("13")
-        expectCode("invalid_expiry") { f.submit(KEY, "veu_1", now = now) }
+        expectCode("invalid_expiry") { f.submit(KEY, "veu_1", DEVICE, now = now) }
         assertEquals("Revisa el vencimiento.", f.errors[CardFormState.Field.EXPIRY])
         // askName = false: o nome digitado não entra no cartão.
         f.onNameChange("Ana")
         f.onExpiryChange("1230")
-        val e = f.submit(KEY, "veu_1", now = now)
-        assertEquals("""{"number":"4000000000000010","exp_month":12,"exp_year":2030}""", openEnvelope(e.envelope, "card", "veu_1"))
+        val e = f.submit(KEY, "veu_1", DEVICE, now = now)
+        assertEquals("""{"number":"4000000000000010","exp_month":12,"exp_year":2030,"dkh":["$DKH"]}""", openEnvelope(e.envelope, "card", "veu_1"))
     }
 
     private fun purchase(cvvRequired: Boolean, expiresAt: Long = 1796400000): PurchaseForApproval {
@@ -143,6 +145,15 @@ class StringsAndFormsTest {
         assertEquals(
             "O preço subiu na loja. Confira o novo total antes de aprovar.",
             ApprovalFormState(purchase(cvvRequired = false).copy(priceChanged = true), locale = "pt", now = now).priceChangedNotice,
+        )
+        // Juros das parcelas acima do aprovado têm texto próprio, mesmo com uma subida de preço antiga.
+        assertEquals(
+            "Os juros das parcelas passaram do total que você aprovou. Confira o novo total antes de aprovar.",
+            ApprovalFormState(
+                purchase(cvvRequired = false).copy(priceChanged = true, approvalReason = "installment_interest"),
+                locale = "pt",
+                now = now,
+            ).priceChangedNotice,
         )
         assertEquals("Approve purchase", s.text("approve_title"))
         assertEquals("12", s.onCvvChange("1a2"))

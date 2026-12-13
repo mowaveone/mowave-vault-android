@@ -26,7 +26,7 @@ class CardInput @JvmOverloads constructor(
     override fun toString(): String = "CardInput(number=redacted, expMonth=$expMonth, expYear=$expYear)"
 }
 
-// Bandeira, Luhn e validade, iguais ao vault-core (Cards). O servidor confere de novo no executor.
+// Bandeira, Luhn e validade, iguais às do servidor, que confere de novo.
 object Cards {
     // Faixas da Elo conferidas antes da Visa, porque algumas começam com 4.
     private val ELO_RANGES = arrayOf(
@@ -128,12 +128,17 @@ object Cards {
         return month to year
     }
 
-    /** Card plaintext in the vault format: compact JSON, fields in this order, name only when given. */
+    /**
+     * Card plaintext in the vault format: compact JSON, fields in this order, name only when given.
+     * [dkh] (version 2) goes last: the hashes of the device keys allowed to approve purchases with it.
+     */
     @JvmStatic
-    fun plaintext(card: CardInput): String = Json.obj(
+    @JvmOverloads
+    fun plaintext(card: CardInput, dkh: List<String>? = null): String = Json.obj(
         "number" to normalizeNumber(card.number),
         "exp_month" to card.expMonth,
         "exp_year" to card.expYear,
         "name" to card.name?.takeIf { it.isNotEmpty() },
+        "dkh" to dkh,
     )
 }
