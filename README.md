@@ -12,7 +12,7 @@ The SDK is on Maven Central. Add it to your app module:
 
 ```kotlin
 dependencies {
-    implementation("com.mowaveone:vault-android:0.1.2")
+    implementation("com.mowaveone:vault-android:0.2.0")
 }
 ```
 
@@ -20,7 +20,7 @@ To build it from source:
 
 ```sh
 ./gradlew assembleRelease        # build/outputs/aar/vault-android-release.aar
-./gradlew publishToMavenLocal    # com.mowaveone:vault-android:0.1.2 in mavenLocal()
+./gradlew publishToMavenLocal    # com.mowaveone:vault-android:0.2.0 in mavenLocal()
 ```
 
 You can also include the folder as a Gradle module of your app. The only runtime dependency is `org.bouncycastle:bcprov-jdk18on:1.87`.
@@ -113,6 +113,40 @@ yourApi.post("/devices/$lostDeviceId/revoke", revocation.toJson())
 Live accepts only a signed mandate. Pausing needs no signature (`POST /v1/vault/end-users/{id}/mandate/pause` from your server); resuming needs a new signed mandate with `paused` false. Each signed mandate carries `issued_at`, which has to be newer than the last one, so an old signed mandate never comes back.
 
 `ContactInput` also takes `documentType` (`cpf`, `passport` or `national_id`), `documentNumber`, `documentCountry`, `documentExpiry`, `birthDate` (dates as YYYY-MM-DD) and `gender` (`m` or `f`, as on the document) for flights and stores that ask. `Vault.encryptContact` checks the CPF check digits, the country code and the dates before encrypting.
+
+## Profile and bookings
+
+The end user's profile (contact, address, identity, traveler and loyalty items) is encrypted on the device like the card and opens only in the MoWave executor, at the moment of a purchase or booking the end user approved. Your server and your agent never see it.
+
+```kotlin
+val item = ProfileItemInput("identity", mapOf(
+    "given_name" to "Ana", "family_name" to "Souza", "gender" to "f", "birth_date" to "1990-05-17",
+    "nationality" to "BR", "passport_number" to "FZ123456", "passport_country" to "BR", "passport_expiry" to "2031-08-30",
+))
+Profiles.validate(item)?.let { problem -> showError(problem.field, VaultStrings.profileErrorText(locale, problem.code)) }
+val enrollment = Vault.encryptProfileItem(encryptionKey, endUser, item, label = "Me")
+yourApi.post("/profile-items", enrollment.toJson())   // carries enrollment.id, the vpi_ id made on the device
+```
+
+The SDK creates the item id (`vpi_` and a lowercase ULID, `ProfileFields.newItemId`) on the device and seals it into the envelope with the end user and the kind, so an item never opens as another kind, for another end user or in place of another item. Pass `id` to `encryptProfileItem` only when you need to choose it yourself.
+
+Each kind takes only its own fields from `ProfileFields.ITEM_FIELDS`, in catalog order, and empty ones are left out. Before anything is encrypted the SDK checks the CPF check digits, that dates exist (birth from 1900 to today, passport expiry today or later), two capital letter country and nationality codes, gender `m` or `f`, a loyalty program of 2 to 8 capital letters or digits, and email and E.164 phone when present. An address needs `uses` (`shipping`, `billing` or both); a loyalty item also sends its program in the clear. Preferences are saved by your server and are never encrypted here.
+
+Your server uses the saved profile in a purchase or in a flight or hotel booking, which is a purchase with a `travel` block. There is no separate permission step. The approval is the control: when a purchase uses the profile, its challenge carries a `profile` line with, for each role, the item and the field types that go to the store or travel partner (`contact=vpi_...:name+email+phone,passenger.1=vpi_...:name+birth_date+passport`). `ApprovalFormState` shows `sharesTitle`, one row per role in `sharesRows` (the role name such as "Passenger 1", the item id your app labels, and the names of the field types such as "Date of birth", never the values) and `sharesNote`. The executor sends only the fields of the signed types. When the purchase JSON carries `profile` its roles, items and types have to match the challenge, or the approval throws `challenge_mismatch`.
+
+Cancelling or changing a booking moves money the purchase approval did not cover, so it is also signed on the device (`mowave-vault-booking/v1`):
+
+```kotlin
+val action = BookingActionRequest.fromJson(json, travelJson)   // the action from .../cancellation or /changes, and the purchase travel
+val sheet = BookingActionFormState(action, locale = "en")
+// show sheet.title, sheet.bookingText, sheet.leavingLegs and sheet.joiningLegs, sheet.newTotalRow,
+// sheet.refundRow or sheet.noRefundText, sheet.confirmLabel and sheet.declineLabel
+yourApi.post("/travel/actions/${action.id}/confirm", sheet.confirm(device, deviceId).toJson())
+```
+
+A change that costs more than the booking is never signed (`change_requires_payment`), nor an action already confirmed, failed or expired (`booking_action_closed`).
+
+The signed text carries where the refund goes (`refund_to` as the API returns it, `none` when it is null), and a change also carries the SHA-256 of the legs that go away, the new legs with their dates, the new total and the fee, built from the same action JSON the sheet shows. What the end user sees is what gets signed, and the API refuses the confirmation if any of it changed. A refund as airline credit (`refundTo` `voucher`) shows as credit with the airline, not back to the card. `Bookings.bookingText(action, issuedAt)` gives the exact text for an action, and `Bookings.changeText` with `Bookings.changeDigest` the change line, if you build your own screen. A change whose new legs lack `departure_date` is refused with `invalid_booking_action`. A refund above zero whose `refund_to` is not `original_form_of_payment`, `card` or `voucher` (`Bookings.REFUND_DESTINATIONS`) is refused with `invalid_booking_action` before it is shown.
 
 ## Security notes
 

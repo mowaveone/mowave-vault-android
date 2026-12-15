@@ -52,6 +52,45 @@ object VaultStrings {
             "decline" to "Not now",
             "approval_expired" to "This approval has expired. Ask for the purchase again.",
             "awaiting_bank" to "Open your bank app to approve this payment.",
+            "approve_shares" to "Goes to the store or partner",
+            "role_contact" to "Contact",
+            "role_shipping_address" to "Shipping address",
+            "role_billing_address" to "Billing address",
+            "role_identity" to "Details for checkout",
+            "role_passenger" to "Passenger {n}",
+            "role_guest" to "Guest {n}",
+            "role_loyalty" to "Loyalty account {n}",
+            "field_name" to "Name",
+            "field_email" to "Email",
+            "field_phone" to "Phone",
+            "field_address" to "Address",
+            "field_gender" to "Gender on the document",
+            "field_birth_date" to "Date of birth",
+            "field_nationality" to "Nationality",
+            "field_cpf" to "CPF",
+            "field_passport" to "Passport number, country and expiry",
+            "field_account" to "Loyalty number",
+            "approve_shares_note" to "Only these details go, and only now, when you approve. The values stay encrypted until then.",
+            "booking_cancel_title" to "Cancel booking",
+            "booking_change_title" to "Change booking",
+            "booking_refund" to "Back to your card",
+            "booking_no_refund" to "Nothing goes back to your card.",
+            "booking_confirm" to "Confirm",
+            "booking_leaves" to "Leaves the trip",
+            "booking_joins" to "Joins the trip",
+            "booking_penalty" to "Change fee",
+            "booking_new_total" to "New total",
+            "booking_refund_voucher" to "Goes back as credit with the airline",
+            "kind_contact" to "Contact",
+            "kind_address" to "Address",
+            "kind_identity" to "Identity",
+            "kind_traveler" to "Traveler",
+            "kind_loyalty" to "Loyalty account",
+            "profile_error_document" to "Check the document number.",
+            "profile_error_birth_date" to "Check the date of birth.",
+            "profile_error_expiry" to "This passport has expired.",
+            "profile_error_country" to "Use the two letter country code.",
+            "profile_error_gender" to "Choose the gender on the document.",
         ),
         "pt" to linkedMapOf(
             "title" to "Guardar este cartão",
@@ -95,6 +134,45 @@ object VaultStrings {
             "decline" to "Agora não",
             "approval_expired" to "Essa aprovação venceu. Peça a compra de novo.",
             "awaiting_bank" to "Abra o app do seu banco para aprovar este pagamento.",
+            "approve_shares" to "Vai para a loja ou parceiro",
+            "role_contact" to "Contato",
+            "role_shipping_address" to "Endereço de entrega",
+            "role_billing_address" to "Endereço de cobrança",
+            "role_identity" to "Dados do cadastro",
+            "role_passenger" to "Passageiro {n}",
+            "role_guest" to "Hóspede {n}",
+            "role_loyalty" to "Conta de fidelidade {n}",
+            "field_name" to "Nome",
+            "field_email" to "E-mail",
+            "field_phone" to "Telefone",
+            "field_address" to "Endereço",
+            "field_gender" to "Gênero no documento",
+            "field_birth_date" to "Data de nascimento",
+            "field_nationality" to "Nacionalidade",
+            "field_cpf" to "CPF",
+            "field_passport" to "Número, país e validade do passaporte",
+            "field_account" to "Número de fidelidade",
+            "approve_shares_note" to "Só esses dados vão, e só agora, quando você aprova. Até lá os valores ficam cifrados.",
+            "booking_cancel_title" to "Cancelar reserva",
+            "booking_change_title" to "Alterar reserva",
+            "booking_refund" to "Volta para o seu cartão",
+            "booking_no_refund" to "Nada volta para o seu cartão.",
+            "booking_confirm" to "Confirmar",
+            "booking_leaves" to "Sai da viagem",
+            "booking_joins" to "Entra na viagem",
+            "booking_penalty" to "Taxa da alteração",
+            "booking_new_total" to "Novo total",
+            "booking_refund_voucher" to "Volta como crédito na companhia aérea",
+            "kind_contact" to "Contato",
+            "kind_address" to "Endereço",
+            "kind_identity" to "Identidade",
+            "kind_traveler" to "Viajante",
+            "kind_loyalty" to "Conta de fidelidade",
+            "profile_error_document" to "Confira o número do documento.",
+            "profile_error_birth_date" to "Confira a data de nascimento.",
+            "profile_error_expiry" to "Esse passaporte está vencido.",
+            "profile_error_country" to "Use o código do país com duas letras.",
+            "profile_error_gender" to "Escolha o gênero do documento.",
         ),
         "es" to linkedMapOf(
             "title" to "Guardar esta tarjeta",
@@ -138,6 +216,45 @@ object VaultStrings {
             "decline" to "Ahora no",
             "approval_expired" to "Esta aprobación venció. Pide la compra de nuevo.",
             "awaiting_bank" to "Abre la app de tu banco para aprobar este pago.",
+            "approve_shares" to "Va a la tienda o al socio",
+            "role_contact" to "Contacto",
+            "role_shipping_address" to "Dirección de envío",
+            "role_billing_address" to "Dirección de facturación",
+            "role_identity" to "Datos del registro",
+            "role_passenger" to "Pasajero {n}",
+            "role_guest" to "Huésped {n}",
+            "role_loyalty" to "Cuenta de fidelidad {n}",
+            "field_name" to "Nombre",
+            "field_email" to "Correo",
+            "field_phone" to "Teléfono",
+            "field_address" to "Dirección",
+            "field_gender" to "Género en el documento",
+            "field_birth_date" to "Fecha de nacimiento",
+            "field_nationality" to "Nacionalidad",
+            "field_cpf" to "CPF",
+            "field_passport" to "Número, país y vencimiento del pasaporte",
+            "field_account" to "Número de fidelidad",
+            "approve_shares_note" to "Solo van estos datos, y solo ahora, cuando apruebas. Hasta entonces los valores quedan cifrados.",
+            "booking_cancel_title" to "Cancelar reserva",
+            "booking_change_title" to "Cambiar reserva",
+            "booking_refund" to "Vuelve a tu tarjeta",
+            "booking_no_refund" to "No vuelve nada a tu tarjeta.",
+            "booking_confirm" to "Confirmar",
+            "booking_leaves" to "Sale del viaje",
+            "booking_joins" to "Entra en el viaje",
+            "booking_penalty" to "Cargo por el cambio",
+            "booking_new_total" to "Nuevo total",
+            "booking_refund_voucher" to "Vuelve como crédito en la aerolínea",
+            "kind_contact" to "Contacto",
+            "kind_address" to "Dirección",
+            "kind_identity" to "Identidad",
+            "kind_traveler" to "Viajero",
+            "kind_loyalty" to "Cuenta de fidelidad",
+            "profile_error_document" to "Revisa el número del documento.",
+            "profile_error_birth_date" to "Revisa la fecha de nacimiento.",
+            "profile_error_expiry" to "Este pasaporte está vencido.",
+            "profile_error_country" to "Usa el código del país de dos letras.",
+            "profile_error_gender" to "Elige el género del documento.",
         ),
     )
 
@@ -168,6 +285,54 @@ object VaultStrings {
             .replace("{count}", recurring.intervalCount.toString())
             .replace("{amount}", Currencies.formatAmount(recurring.amountMinor, currency, locale))
     }
+
+    /** Name of a profile role, for example "Passenger 2" for passenger.2 or "Contact" for contact. */
+    @JvmStatic
+    fun roleText(locale: String, role: String): String {
+        val base = role.substringBefore('.')
+        val n = if (role.contains('.')) role.substringAfter('.') else ""
+        return text(locale, "role_$base").replace("{n}", n)
+    }
+
+    /**
+     * Name of a field type of the profile line, for example "Date of birth" for birth_date or
+     * "Passport number, country and expiry" for passport.
+     */
+    @JvmStatic
+    fun fieldTypeText(locale: String, type: String): String = text(locale, "field_$type")
+
+    /**
+     * Text under the field for a profile validation error (invalid_document, invalid_birth_date,
+     * invalid_document_expiry, invalid_country or invalid_gender), or null for other codes.
+     */
+    @JvmStatic
+    fun profileErrorText(locale: String, code: String): String? = when (code) {
+        "invalid_document" -> text(locale, "profile_error_document")
+        "invalid_birth_date" -> text(locale, "profile_error_birth_date")
+        "invalid_document_expiry" -> text(locale, "profile_error_expiry")
+        "invalid_country" -> text(locale, "profile_error_country")
+        "invalid_gender" -> text(locale, "profile_error_gender")
+        else -> null
+    }
+
+    /** Text of a key strings.json may not have yet, or null. */
+    @JvmStatic
+    fun textOrNull(locale: String, key: String): String? = (STRINGS[locale] ?: STRINGS.getValue("en"))[key]
+
+    /**
+     * Name of a profile item kind, for example "Traveler": the kind_* text of strings.json when it has
+     * one, otherwise the kind in English.
+     */
+    @JvmStatic
+    fun kindText(locale: String, kind: String): String = textOrNull(locale, "kind_$kind")
+        ?: when (kind) {
+            "contact" -> "Contact"
+            "address" -> "Address"
+            "identity" -> "Identity"
+            "traveler" -> "Traveler"
+            "loyalty" -> "Loyalty account"
+            else -> kind
+        }
 
     /** Text for the end user, with {business} replaced by your app or company name. */
     @JvmStatic

@@ -1295,6 +1295,412 @@
       "error" : "invalid_envelope"
     } ]
   },
+  "profile" : {
+    "catalog" : {
+      "kinds" : [ "contact", "address", "identity", "traveler", "loyalty", "preferences" ],
+      "item_fields" : {
+        "contact" : [ "name", "email", "phone" ],
+        "address" : [ "name", "line1", "line2", "city", "state", "postal_code", "country", "phone" ],
+        "identity" : [ "given_name", "family_name", "gender", "birth_date", "nationality", "cpf", "passport_number", "passport_country", "passport_expiry" ],
+        "traveler" : [ "given_name", "family_name", "gender", "birth_date", "nationality", "cpf", "passport_number", "passport_country", "passport_expiry", "email", "phone" ],
+        "loyalty" : [ "program", "account_number" ]
+      },
+      "kind_types" : {
+        "contact" : [ "name", "email", "phone" ],
+        "address" : [ "address" ],
+        "identity" : [ "name", "gender", "birth_date", "nationality", "cpf", "passport" ],
+        "traveler" : [ "name", "email", "phone", "gender", "birth_date", "nationality", "cpf", "passport" ],
+        "loyalty" : [ "account" ]
+      },
+      "type_fields" : {
+        "contact" : {
+          "name" : [ "name" ],
+          "email" : [ "email" ],
+          "phone" : [ "phone" ]
+        },
+        "address" : {
+          "address" : [ "name", "line1", "line2", "city", "state", "postal_code", "country", "phone" ]
+        },
+        "identity" : {
+          "name" : [ "given_name", "family_name" ],
+          "gender" : [ "gender" ],
+          "birth_date" : [ "birth_date" ],
+          "nationality" : [ "nationality" ],
+          "cpf" : [ "cpf" ],
+          "passport" : [ "passport_number", "passport_country", "passport_expiry" ]
+        },
+        "traveler" : {
+          "name" : [ "given_name", "family_name" ],
+          "email" : [ "email" ],
+          "phone" : [ "phone" ],
+          "gender" : [ "gender" ],
+          "birth_date" : [ "birth_date" ],
+          "nationality" : [ "nationality" ],
+          "cpf" : [ "cpf" ],
+          "passport" : [ "passport_number", "passport_country", "passport_expiry" ]
+        },
+        "loyalty" : {
+          "account" : [ "program", "account_number" ]
+        }
+      },
+      "field_types" : [ "name", "email", "phone", "address", "gender", "birth_date", "nationality", "cpf", "passport", "account" ],
+      "roles" : [ "contact", "shipping_address", "billing_address", "identity", "passenger", "guest", "loyalty" ],
+      "role_kinds" : {
+        "contact" : [ "contact" ],
+        "shipping_address" : [ "address" ],
+        "billing_address" : [ "address" ],
+        "identity" : [ "identity" ],
+        "passenger" : [ "identity", "traveler" ],
+        "guest" : [ "identity", "traveler" ],
+        "loyalty" : [ "loyalty" ]
+      },
+      "max_people" : 9,
+      "item_id_pattern" : "^vpi_[0-7][0-9abcdefghjkmnpqrstvwxyz]{25}$"
+    },
+    "invalid_item_ids" : [ "vpi_01JF3K5M6N7P8Q9R0S1T2V3W4A", "vpi_81jf3k5m6n7p8q9r0s1t2v3w4a", "vpi_01jf3k5m6n7p8q9r0s1t2v3w4", "vpi_01jf3k5m6n7p8q9r0s1t2v3w4u", "vpg_01jf3k5m6n7p8q9r0s1t2v3w4a", "01jf3k5m6n7p8q9r0s1t2v3w4a" ],
+    "seal" : [ {
+      "name" : "profile_contact",
+      "kind" : "profile",
+      "kid" : "vkey_vectors01",
+      "binding" : "veu_vectors01:contact:vpi_01jf3k5m6n7p8q9r0s1t2v3w4a",
+      "plaintext" : "{\"name\":\"Ana Souza\",\"email\":\"ana@example.com\",\"phone\":\"+5571999990000\"}",
+      "randomness" : {
+        "eph_private_d" : "zYZDnuYaOLVutyK48iKel1mPYWAdfydPiggSNzyqUAQ",
+        "kem_m" : "BEgVBZadF7RvM7UGnmIWjPU_nV5s_GChULscxynQfYU",
+        "dek" : "2zOOKezOucHB6JCOBqxCtNfnevmttKSjfItRcqGcLQg",
+        "wrap_iv" : "y86PSOPKpGqnSoQW",
+        "iv" : "vJPTuwMFO7a_T_gM"
+      },
+      "intermediate" : {
+        "eph_public_point" : "BGj7HwzaRslb1qRlEz7BIExepFuLFwoRNMhdWh4TGed6eKAZIUTfowJy82FIbHDyNoISBcjKRIpmSOg_ggVlyTk",
+        "ecdh_shared_secret" : "8xHXgoiWVwT853w8h-GfjYMG11JPS_Jc_zJznTLulDs",
+        "kem_ciphertext" : "vifPt7_oMRvhjwTEpTfmdHM4Ylld4VJNrI51A2BZ0bWpIZotqGemKEO820dpKMnsj-Jgz_Env_YaUdX3FKfbKHx6Thc2uCN94P2qG3fASv2W3uxFRzMjscanISQkWnlieK_xmwnpdlZBCDy-EZNQRIV12gm8P7bwUwVCw8YxTxvy9xslqBbdIrdUxApmRGIQ0rg_tUdZb4InPujS2OeIWA15DTKH9pWmnWGLFXBzembPqNRvX8yqpMCpIjekmSsrUM86U-i_XM-az3ZbuF0I01Y8AyjQZT1iTSSc2YpybbM-Z12M1nNfC6Bhhnb-SnvsFJ4rK2ZdDN_t6pwN2F03sAFNrIGBdDpPfMuHQU9jwvHDZBAosfaUHagLTohlfkk9tpSlGPC9zzkqib2om0blgcaN0MRffjn7b8DaMQpRPeMXw5Hi1_dNO28gB8UEQywLDTycLw6uLi8e6fJ6LaS00vdRsOKGAyMqlJ7oPxvXKC_zX4uEm4nh3yaCYC40VFWD2WQvJwHchHIXtFoUslJ2GPrEmPSoghcOnrImz3iFWA9S4qxzLnzVM-egU6a6j4rAwUFDxDV1qHgTp0Yb1l-6f7pO4WuwCYbWUGdn4uT3C_60TAJvx-RXQ2GNXoQNOg374BwtDv8LCztNWlW5EpYDEKJhwsO3QGJoa8mOpH0smElfzRCXPF-AW8fXRisq8rY3-MvpykTVIUbHAa7_KoYW8xKh8oDifZpX_wn7XZPtiPnJTlpv2zaYipGlXUmfdQh2XDWVxlOaAED8v5gQYIOnUMkr6IT4csj-SWY209_vRZprcwi3q8gpHBmdMBkW2EXZZ9xwHu5esgSuM3kmJt4ufScrHQXHHezIlMJNlQ3lYz1fSFo9Qk3smKpt6o4Y3JXdxqXRx2SQWvCLwe8mBgVOjV7xDWfpSd3DXZ47eO3ucwMVjhfk-IiANZ5uWiv5czvNlKh2aAVlbJdniWPS4c1_c1djMYa7jydKa3BaMIT8sEwogOoelJOyfrzJtwj4NXlUWC1ZPj6cGeGf5sNgfevwqRLBV3n52BuSFgMeA0uY3HfykRg0ED2Gt99OC-UVAa0eoEkxaGyB9upQ5M25j-hRAiGEVGNu4ot-QA601wiNdzk-kJNNqne_amhdpvsby7MUJw6G5swPrHImbmm7bluLGaMe50vYDFgeT0geR1WzpahZB0dO6dnHSa9NuSm1MDELV40dpeDthhU8lam9JfpasILF48okdnLicvMwoBJql7PiTmmZqRN-vHwtnZnw6y5_RmsltAcAUzqlYDxwBIYsJjDlkwQn5EwKNXV4JRdj-PTteBriDxjRGvAx8Nt0o86bxUXQtBor4xlcLZD0XDrg-tDSsjyR9qs6fMvK1WQkuEQhWZFyKONAYTTnXXLWp7Qy27YXC1OC8THkQ45ujGRRUbp1LIEn6pHtrmWqi9RPdN8",
+        "kem_shared_secret" : "Glo_shbgCNse71Sa5V1GExN_lTrwElhRkypf_5TgihM",
+        "hkdf_ikm" : "8xHXgoiWVwT853w8h-GfjYMG11JPS_Jc_zJznTLulDsaWj-yFuAI2x7vVJrlXUYTE3-VOvASWFGTKl__lOCKEw",
+        "hkdf_salt" : "Yy6VXiFhHt7My6vdgLqfLonx7pSPtGriTFTXygL5p5g",
+        "hkdf_info" : "mowave-vault/v1/kek|vkey_vectors01",
+        "kek" : "v6bPrzsc-5RNsNyfcR10kbbHQlsuNjz_XN2hGkmdbvo",
+        "wk" : "y86PSOPKpGqnSoQWAAiidWR0Aysz2vlwTgovikgLI2f-0dmcTyfSm7SKx1FclCSH6ZwSmJqp-iiC8GhS",
+        "aad" : "mowave-vault/v1|ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM|profile|vkey_vectors01|veu_vectors01:contact:vpi_01jf3k5m6n7p8q9r0s1t2v3w4a",
+        "ct" : "X7eigE-pjMBOD2qRCs-Ptv8r1fKOMyoeq8gM17o4YS6hHGIuGuUo3vLa4rOOdlcFxeRhz6UeHRQrKnbHIS_BYGA_rt_KmZoTsEtdQGdXWRr9z1sH28Aj"
+      },
+      "envelope" : "{\"v\":1,\"alg\":\"ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM\",\"kid\":\"vkey_vectors01\",\"epk\":\"BGj7HwzaRslb1qRlEz7BIExepFuLFwoRNMhdWh4TGed6eKAZIUTfowJy82FIbHDyNoISBcjKRIpmSOg_ggVlyTk\",\"kem\":\"vifPt7_oMRvhjwTEpTfmdHM4Ylld4VJNrI51A2BZ0bWpIZotqGemKEO820dpKMnsj-Jgz_Env_YaUdX3FKfbKHx6Thc2uCN94P2qG3fASv2W3uxFRzMjscanISQkWnlieK_xmwnpdlZBCDy-EZNQRIV12gm8P7bwUwVCw8YxTxvy9xslqBbdIrdUxApmRGIQ0rg_tUdZb4InPujS2OeIWA15DTKH9pWmnWGLFXBzembPqNRvX8yqpMCpIjekmSsrUM86U-i_XM-az3ZbuF0I01Y8AyjQZT1iTSSc2YpybbM-Z12M1nNfC6Bhhnb-SnvsFJ4rK2ZdDN_t6pwN2F03sAFNrIGBdDpPfMuHQU9jwvHDZBAosfaUHagLTohlfkk9tpSlGPC9zzkqib2om0blgcaN0MRffjn7b8DaMQpRPeMXw5Hi1_dNO28gB8UEQywLDTycLw6uLi8e6fJ6LaS00vdRsOKGAyMqlJ7oPxvXKC_zX4uEm4nh3yaCYC40VFWD2WQvJwHchHIXtFoUslJ2GPrEmPSoghcOnrImz3iFWA9S4qxzLnzVM-egU6a6j4rAwUFDxDV1qHgTp0Yb1l-6f7pO4WuwCYbWUGdn4uT3C_60TAJvx-RXQ2GNXoQNOg374BwtDv8LCztNWlW5EpYDEKJhwsO3QGJoa8mOpH0smElfzRCXPF-AW8fXRisq8rY3-MvpykTVIUbHAa7_KoYW8xKh8oDifZpX_wn7XZPtiPnJTlpv2zaYipGlXUmfdQh2XDWVxlOaAED8v5gQYIOnUMkr6IT4csj-SWY209_vRZprcwi3q8gpHBmdMBkW2EXZZ9xwHu5esgSuM3kmJt4ufScrHQXHHezIlMJNlQ3lYz1fSFo9Qk3smKpt6o4Y3JXdxqXRx2SQWvCLwe8mBgVOjV7xDWfpSd3DXZ47eO3ucwMVjhfk-IiANZ5uWiv5czvNlKh2aAVlbJdniWPS4c1_c1djMYa7jydKa3BaMIT8sEwogOoelJOyfrzJtwj4NXlUWC1ZPj6cGeGf5sNgfevwqRLBV3n52BuSFgMeA0uY3HfykRg0ED2Gt99OC-UVAa0eoEkxaGyB9upQ5M25j-hRAiGEVGNu4ot-QA601wiNdzk-kJNNqne_amhdpvsby7MUJw6G5swPrHImbmm7bluLGaMe50vYDFgeT0geR1WzpahZB0dO6dnHSa9NuSm1MDELV40dpeDthhU8lam9JfpasILF48okdnLicvMwoBJql7PiTmmZqRN-vHwtnZnw6y5_RmsltAcAUzqlYDxwBIYsJjDlkwQn5EwKNXV4JRdj-PTteBriDxjRGvAx8Nt0o86bxUXQtBor4xlcLZD0XDrg-tDSsjyR9qs6fMvK1WQkuEQhWZFyKONAYTTnXXLWp7Qy27YXC1OC8THkQ45ujGRRUbp1LIEn6pHtrmWqi9RPdN8\",\"wk\":\"y86PSOPKpGqnSoQWAAiidWR0Aysz2vlwTgovikgLI2f-0dmcTyfSm7SKx1FclCSH6ZwSmJqp-iiC8GhS\",\"iv\":\"vJPTuwMFO7a_T_gM\",\"ct\":\"X7eigE-pjMBOD2qRCs-Ptv8r1fKOMyoeq8gM17o4YS6hHGIuGuUo3vLa4rOOdlcFxeRhz6UeHRQrKnbHIS_BYGA_rt_KmZoTsEtdQGdXWRr9z1sH28Aj\"}",
+      "profile_kind" : "contact",
+      "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4a"
+    }, {
+      "name" : "profile_address",
+      "kind" : "profile",
+      "kid" : "vkey_vectors01",
+      "binding" : "veu_vectors01:address:vpi_01jf3k5m6n7p8q9r0s1t2v3w4b",
+      "plaintext" : "{\"name\":\"Ana Souza\",\"line1\":\"Rua das Flores, 10\",\"city\":\"Salvador\",\"state\":\"BA\",\"postal_code\":\"40000-000\",\"country\":\"BR\"}",
+      "randomness" : {
+        "eph_private_d" : "81AlRVTsxxKLCqT8Mt5E3EirMEitJbFhkxuXpQe6v90",
+        "kem_m" : "66sAR29nDkraJUZpEr5ALjnITxz4sj0HFt86bRfqPEU",
+        "dek" : "bA0JPpgS_0xuVVKkJiOMagyIt_sHeNplpbxTZybyWcg",
+        "wrap_iv" : "sKz1pOFBzXpqlzH7",
+        "iv" : "NdnouT6RgewD0FN_"
+      },
+      "intermediate" : {
+        "eph_public_point" : "BKzvi-o-qgE4QTCnHu7Jl9LybIHMNlg6xWPngr2nXgJsBOB2SWcCGVE0jfwGQPWFc6SB_frFVxQPKazF84I4OzU",
+        "ecdh_shared_secret" : "Zy2M4iFRlv72LmpKVkJ-nshZswCk0vfaLqZG5GI1lbc",
+        "kem_ciphertext" : "59isCbT2CZdNN3kz6p3yrlXkfGCC-aMOQviczQuzGxxx7mtiI3k7Vkwu9j951mtx0a8fZtK5E268Ylikflkbm7lZNmujo0sKvZlLGBlKBVgE1RWXlGbZyOsMVwhOOTSFc0hm-SMO4KdmtMkdWw9uJn5tLwzhOrypFW_VkeM1L7kEH4KPzL0z574pVDSJM_rSJ64Pp63ohUUuG8ktg_N9_S-EOtwSfGWRkxdXc5lWVpoEA6zciE13T42ZKefrLATPv_HfyNpFmUfJH917JdZT9hA24CXk0FG4SUlia_rDiaRb2jsJg3uO4wzNxgyWzsJnF1PlWTLgqTRPJewk1BAiI6ZEZVWLnPmh4eRNjt_YsNtkxtYN6V0NkRAFM466IgihGcfYzH6OP_DH0SIVpvOZ3w-zEZJBXiKBrDZUyctgTVtYMwk5dn0qLwStxUCLylCQ1QRn4PR0ve5OYvlMmekbmkCA7Ah2oY7h21DtwvN3KChu-yD39OXxmM6ujwFMsgwVme6Qv7DPVrlsEyS2gFGrHkCwypON3Y0eBNEkSl4VW9BmWM5jqacjWDoNyWsfcOTnvE_06QwmTTZliZTEv387hM062qocHqshqRPN1fdCH9UPqsy0ECte8wKXTYGl6F1iwcy0G9p-zsqm5GWOU9z9owjwUESXM9cEknpk7HspDpraopXtchvVcMeOZIo1Kjs9hBueeH7BPSLfqS0UG-7ujkeCshqMwcJJ1dO92g95BI3zRf-zST9ezxq--5ucEglxgseuKWcB_p94Hw_jb3Cn5_HxEEace0egWButJTgZb3yetjIVu6AXZzfJ5U5HeNp7vAlahndEWKLOM9GZf5v2vyYVlc20b_nAj0ZdvHY1ZhBH_vR88jCWWkFOLHBiO2tRA_21HjMppW5s3REq6CHx4_AdzG6zt5I8QSVvQ7eKrzk4GjOco85bpdMiXa_2v3dZ0jZqxNu5FHNQzYDX3IC3HPTaLoOgPay2x183HT0KE4PkaUfBrk9ZvV8_ndwD9MxRqQ7JwUoN6L2acMBhqrGpQRRJy-p3odh-nA2E0QfdsulJSW0fzoIgpS4aS63YsI7oFFWO1qQWTD_ouLHGNDYap9TWjNfcd1mhxY4LyH204G0XeCfpSunm1aXDUgE8c9OiHDToG11A0YcnHdVI1mRlIyQUiLQy01Kv5ZoMd9v7s8dK2djKCBa9qhQtLQ9MQVhH2uyWx4p1aRLclmRBKhMJWfp95ifMwgQZrrRs7ZLtp-o5wmElnDhKuNv4aU2pEXE_KwfXSuFksnK4HK7lNnYWons3yfqTOb0lo39332dfuD5LedGbTDE-NMJ_b9pPlAAgc4QZDPpAwkmoyyDsLoJ0uWPUiWbbvTRz3EempwU3_U_8m-Po00ySgkHSY-OkzJXUie02T7UEL2_RW7rQaB6W6Pf4zfXBvD9Ijv54dhLWqg0",
+        "kem_shared_secret" : "aRl5nS0k-yBs-e3KeVlfeR9kvadsVaZhxZcw8Kk5nZE",
+        "hkdf_ikm" : "Zy2M4iFRlv72LmpKVkJ-nshZswCk0vfaLqZG5GI1lbdpGXmdLST7IGz57cp5WV95H2S9p2xVpmHFlzDwqTmdkQ",
+        "hkdf_salt" : "ruMi8zDfNgK22Pnj8b0MvcrM08UukA8e3anlVzAD7-0",
+        "hkdf_info" : "mowave-vault/v1/kek|vkey_vectors01",
+        "kek" : "Cp44Ls2uJzJFcz-I9Mw2WeqTh3y11TlCwKjmhD2I3pg",
+        "wk" : "sKz1pOFBzXpqlzH74iE8C7u5x7oAm6mMuarHJeox4aZ2Wz6VwZxZSZByyiTxz50TVg41JgmuMkQpHvSh",
+        "aad" : "mowave-vault/v1|ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM|profile|vkey_vectors01|veu_vectors01:address:vpi_01jf3k5m6n7p8q9r0s1t2v3w4b",
+        "ct" : "rb-8sv5fDtrkU5IHrgWwpguKywrrAVlZFItmJot7DzyRzb5eMhUf86fMv01Y3gAQjC-J6cIGnsXX4B8YJhOoOt8Cl64oFI4Tp04z53Ue9B1RO-cNjQprdNrpN7hY5_xEZ42DmZPCfUilXp5qdeRcxwReXKCBe_aRxqLmDhL9by1mP5aWmobX4oA"
+      },
+      "envelope" : "{\"v\":1,\"alg\":\"ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM\",\"kid\":\"vkey_vectors01\",\"epk\":\"BKzvi-o-qgE4QTCnHu7Jl9LybIHMNlg6xWPngr2nXgJsBOB2SWcCGVE0jfwGQPWFc6SB_frFVxQPKazF84I4OzU\",\"kem\":\"59isCbT2CZdNN3kz6p3yrlXkfGCC-aMOQviczQuzGxxx7mtiI3k7Vkwu9j951mtx0a8fZtK5E268Ylikflkbm7lZNmujo0sKvZlLGBlKBVgE1RWXlGbZyOsMVwhOOTSFc0hm-SMO4KdmtMkdWw9uJn5tLwzhOrypFW_VkeM1L7kEH4KPzL0z574pVDSJM_rSJ64Pp63ohUUuG8ktg_N9_S-EOtwSfGWRkxdXc5lWVpoEA6zciE13T42ZKefrLATPv_HfyNpFmUfJH917JdZT9hA24CXk0FG4SUlia_rDiaRb2jsJg3uO4wzNxgyWzsJnF1PlWTLgqTRPJewk1BAiI6ZEZVWLnPmh4eRNjt_YsNtkxtYN6V0NkRAFM466IgihGcfYzH6OP_DH0SIVpvOZ3w-zEZJBXiKBrDZUyctgTVtYMwk5dn0qLwStxUCLylCQ1QRn4PR0ve5OYvlMmekbmkCA7Ah2oY7h21DtwvN3KChu-yD39OXxmM6ujwFMsgwVme6Qv7DPVrlsEyS2gFGrHkCwypON3Y0eBNEkSl4VW9BmWM5jqacjWDoNyWsfcOTnvE_06QwmTTZliZTEv387hM062qocHqshqRPN1fdCH9UPqsy0ECte8wKXTYGl6F1iwcy0G9p-zsqm5GWOU9z9owjwUESXM9cEknpk7HspDpraopXtchvVcMeOZIo1Kjs9hBueeH7BPSLfqS0UG-7ujkeCshqMwcJJ1dO92g95BI3zRf-zST9ezxq--5ucEglxgseuKWcB_p94Hw_jb3Cn5_HxEEace0egWButJTgZb3yetjIVu6AXZzfJ5U5HeNp7vAlahndEWKLOM9GZf5v2vyYVlc20b_nAj0ZdvHY1ZhBH_vR88jCWWkFOLHBiO2tRA_21HjMppW5s3REq6CHx4_AdzG6zt5I8QSVvQ7eKrzk4GjOco85bpdMiXa_2v3dZ0jZqxNu5FHNQzYDX3IC3HPTaLoOgPay2x183HT0KE4PkaUfBrk9ZvV8_ndwD9MxRqQ7JwUoN6L2acMBhqrGpQRRJy-p3odh-nA2E0QfdsulJSW0fzoIgpS4aS63YsI7oFFWO1qQWTD_ouLHGNDYap9TWjNfcd1mhxY4LyH204G0XeCfpSunm1aXDUgE8c9OiHDToG11A0YcnHdVI1mRlIyQUiLQy01Kv5ZoMd9v7s8dK2djKCBa9qhQtLQ9MQVhH2uyWx4p1aRLclmRBKhMJWfp95ifMwgQZrrRs7ZLtp-o5wmElnDhKuNv4aU2pEXE_KwfXSuFksnK4HK7lNnYWons3yfqTOb0lo39332dfuD5LedGbTDE-NMJ_b9pPlAAgc4QZDPpAwkmoyyDsLoJ0uWPUiWbbvTRz3EempwU3_U_8m-Po00ySgkHSY-OkzJXUie02T7UEL2_RW7rQaB6W6Pf4zfXBvD9Ijv54dhLWqg0\",\"wk\":\"sKz1pOFBzXpqlzH74iE8C7u5x7oAm6mMuarHJeox4aZ2Wz6VwZxZSZByyiTxz50TVg41JgmuMkQpHvSh\",\"iv\":\"NdnouT6RgewD0FN_\",\"ct\":\"rb-8sv5fDtrkU5IHrgWwpguKywrrAVlZFItmJot7DzyRzb5eMhUf86fMv01Y3gAQjC-J6cIGnsXX4B8YJhOoOt8Cl64oFI4Tp04z53Ue9B1RO-cNjQprdNrpN7hY5_xEZ42DmZPCfUilXp5qdeRcxwReXKCBe_aRxqLmDhL9by1mP5aWmobX4oA\"}",
+      "profile_kind" : "address",
+      "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4b"
+    }, {
+      "name" : "profile_identity",
+      "kind" : "profile",
+      "kid" : "vkey_vectors01",
+      "binding" : "veu_vectors01:identity:vpi_01jf3k5m6n7p8q9r0s1t2v3w4c",
+      "plaintext" : "{\"given_name\":\"Ana\",\"family_name\":\"Souza\",\"gender\":\"f\",\"birth_date\":\"1990-05-17\",\"nationality\":\"BR\",\"cpf\":\"52998224725\",\"passport_number\":\"FZ123456\",\"passport_country\":\"BR\",\"passport_expiry\":\"2031-08-30\"}",
+      "randomness" : {
+        "eph_private_d" : "vLna9S4x3Eyc8KqHxNsCiwrY5ahZRk-9kqqG8Mn_NUo",
+        "kem_m" : "Th-737WgUP9OELSRVUopq9YKIuGbxeSSRbXJQE6Lz1g",
+        "dek" : "6GKECY36pbzz-arC5drD2TBBsRomgCWWhVwkFsnz9sY",
+        "wrap_iv" : "U_4pDhtd6v8Lk1YT",
+        "iv" : "HtM4eVvnDGht5i15"
+      },
+      "intermediate" : {
+        "eph_public_point" : "BKYUfupfMkdM5AxDRcORF3vyRR1l0agxTleqlsDdFHbm1dZpTI8KeM3zUUbGXWlY5LGrZ6uQPinwmrOBohbAsNo",
+        "ecdh_shared_secret" : "hFyzuSn4qlgjTByBhGj1yzO6F2uknmJW-GcUzCAItrA",
+        "kem_ciphertext" : "SwKT-XUEmeOBF0y0YAeBwmdL85BwL_hqgEqYNHt9eNpxfoDCD9II8fmlzpH3f99XysF3l_kaVqDEFUebfFqE986O2IBFbpk0XSniwrYDOdTYiWQpTqF_AzriblEBAt-s80Oo8wMoQ9nu3AmFSZ5QRmw9rRlJ6O0dX-hsBh7e8dZqqVFniVH5WIy6QFBi7eYrIHAR5wOTY4bVRzMCScBn-nbPu8FDnJUqYr6BtS8yndAB0dZJD1u3ualCtbx2ILXXthK6PVFCft5rVsLaWLZzNpOG_kphSrwWsYfMn2He32pVaOAFBxL3nYfmD7-PE7npCbPRifBoDCEBZnUk3OhlXZzEhuiQzCGZHWW6irVfJ5qEgEqa0BznmUipK_yRIg8V9tSDB419pbeCarmMbgYCoqOOL8Vms1mD6N-nVQnSH6e50JFGlgljAXFNE4qAZ_Jc0Tddc6rjmNMFeYfK28i4iVFBTcGj-McAHczhq3PQAE3SdHPheQcXxp1sqQsij8JbJ07j3TafwyxeUNmxLwiBJMFQWLb910oAxaW3qcRnnj7ShwZgNIrmS_Qs3tar0-l16pDjFzDE-0PHWBAEZ3Qh9RAhLpzW78zdFisRYHQJa1pqem3gvI5hj8hwk-Zyw-uMYsdZx6uva745aarZgaBMnWsUQNCascrSQEO60FyyiamnkmISSAC3-3-JJwuArCmxJWRcXatW_c_JMqvTIkG13-xcgI6nRBQIvR79m4X23TnA8VmVvx30H7SrBSTf9sW41nwlOgvN-18CxIOfp4Z2vanEfRTh3sPdEw_CagQvhe_hzn9gaMA5CUZFRYhbvuyXfzcm4o-CIRVIAGzo1A_VbJqMt2glq-TJDH62fiOMUtvbKQhm9GN-m4vSu361jiOjBLMs_6pxQMXYLwsBFM8xEJyNnZK54rTSY---UxLdJHi8SFIWSxyIqetMNdgJDCTQEl5TTUmvJpr7RDKcNi0T1ExUsDevjhinG9f_nLDVTftQfyz8ugkR15ARXBRmHWXvxYjJywWAUXiDw2OI0IZ86mNLDCxQtzWMWe2-qSHXNzD-UDlRFdl7yz7X8RSlB8kBZa_hXx7Di3y4SfUwDEHSb_p6DMNkHysR-bMykhme05i_oAFMmy6HsCDwYcPjB2GHG17gZPjO_gTZeAF8svWDAPnjea6SVcuur50jb31EaUPkdG6k1r-Q904xLvZjDFW7gj9jLu9AcB7RMs3jAKzH3tD1rFpvZYHmFSC-1UOTN7HaMoiIh2nKx5sOFWpPKpZCN28__k8oHBTQhXRgSPXl6r6dgZTHKjSYa74RzHby5igaRCuyoHweWtFm0cJ3rMQkzxzmNp2B80VAUQvLM-wkjYPKGHcjjDzljLg2OKHC4GkhFefCB7y_BfV-9uo1OKRakbm_uJOLDq8oLpscopO3HNmONZqIhk3rTRhp_vJLX1g",
+        "kem_shared_secret" : "v0ZMyyj_024JSx5QMf3q6RtZ316Cuhc16uzl1Nrwjmk",
+        "hkdf_ikm" : "hFyzuSn4qlgjTByBhGj1yzO6F2uknmJW-GcUzCAItrC_RkzLKP_TbglLHlAx_erpG1nfXoK6FzXq7OXU2vCOaQ",
+        "hkdf_salt" : "7x9JgR-CsF2SCZlSJCU2MGMzNN_xOoTY24eLTvtqUt8",
+        "hkdf_info" : "mowave-vault/v1/kek|vkey_vectors01",
+        "kek" : "mQJtGUniCoPNtaLrJosElBzD3EpTy7PikDSS1SKH7w4",
+        "wk" : "U_4pDhtd6v8Lk1YTADSTFt-tsqMJ8MY2ylOO9hbFhCSwdzOffyGsJ-inntM5zex0LXjWwBwHEUKVCirr",
+        "aad" : "mowave-vault/v1|ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM|profile|vkey_vectors01|veu_vectors01:identity:vpi_01jf3k5m6n7p8q9r0s1t2v3w4c",
+        "ct" : "t_CbNYGYE3A196tj3rxg_t61ANeu_CgpPjBPj7vIeaKZ1nkKT1HY3OCu0S07VRCa7RCmqxBXnsoFZAF1ffRPVSgKBDR67kvS-X1hYIeLhfnLaLq_vgCZTK03SZK2htXQCpLtVWGqaWTcgAValp3Pt7eKhKoEQoOzrSaqN475epvZQdj6chI75fi9MvUVFdfhU_njczDKCkcGFwi8qvtMZqCZWCxJnq_KPBDs6FfSFHSaOc4Rx6dB3lyrGH9NkfOM8MMg3IXZftjOHYb9Wz5JLGTXOk0xm5dRR4eQFg"
+      },
+      "envelope" : "{\"v\":1,\"alg\":\"ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM\",\"kid\":\"vkey_vectors01\",\"epk\":\"BKYUfupfMkdM5AxDRcORF3vyRR1l0agxTleqlsDdFHbm1dZpTI8KeM3zUUbGXWlY5LGrZ6uQPinwmrOBohbAsNo\",\"kem\":\"SwKT-XUEmeOBF0y0YAeBwmdL85BwL_hqgEqYNHt9eNpxfoDCD9II8fmlzpH3f99XysF3l_kaVqDEFUebfFqE986O2IBFbpk0XSniwrYDOdTYiWQpTqF_AzriblEBAt-s80Oo8wMoQ9nu3AmFSZ5QRmw9rRlJ6O0dX-hsBh7e8dZqqVFniVH5WIy6QFBi7eYrIHAR5wOTY4bVRzMCScBn-nbPu8FDnJUqYr6BtS8yndAB0dZJD1u3ualCtbx2ILXXthK6PVFCft5rVsLaWLZzNpOG_kphSrwWsYfMn2He32pVaOAFBxL3nYfmD7-PE7npCbPRifBoDCEBZnUk3OhlXZzEhuiQzCGZHWW6irVfJ5qEgEqa0BznmUipK_yRIg8V9tSDB419pbeCarmMbgYCoqOOL8Vms1mD6N-nVQnSH6e50JFGlgljAXFNE4qAZ_Jc0Tddc6rjmNMFeYfK28i4iVFBTcGj-McAHczhq3PQAE3SdHPheQcXxp1sqQsij8JbJ07j3TafwyxeUNmxLwiBJMFQWLb910oAxaW3qcRnnj7ShwZgNIrmS_Qs3tar0-l16pDjFzDE-0PHWBAEZ3Qh9RAhLpzW78zdFisRYHQJa1pqem3gvI5hj8hwk-Zyw-uMYsdZx6uva745aarZgaBMnWsUQNCascrSQEO60FyyiamnkmISSAC3-3-JJwuArCmxJWRcXatW_c_JMqvTIkG13-xcgI6nRBQIvR79m4X23TnA8VmVvx30H7SrBSTf9sW41nwlOgvN-18CxIOfp4Z2vanEfRTh3sPdEw_CagQvhe_hzn9gaMA5CUZFRYhbvuyXfzcm4o-CIRVIAGzo1A_VbJqMt2glq-TJDH62fiOMUtvbKQhm9GN-m4vSu361jiOjBLMs_6pxQMXYLwsBFM8xEJyNnZK54rTSY---UxLdJHi8SFIWSxyIqetMNdgJDCTQEl5TTUmvJpr7RDKcNi0T1ExUsDevjhinG9f_nLDVTftQfyz8ugkR15ARXBRmHWXvxYjJywWAUXiDw2OI0IZ86mNLDCxQtzWMWe2-qSHXNzD-UDlRFdl7yz7X8RSlB8kBZa_hXx7Di3y4SfUwDEHSb_p6DMNkHysR-bMykhme05i_oAFMmy6HsCDwYcPjB2GHG17gZPjO_gTZeAF8svWDAPnjea6SVcuur50jb31EaUPkdG6k1r-Q904xLvZjDFW7gj9jLu9AcB7RMs3jAKzH3tD1rFpvZYHmFSC-1UOTN7HaMoiIh2nKx5sOFWpPKpZCN28__k8oHBTQhXRgSPXl6r6dgZTHKjSYa74RzHby5igaRCuyoHweWtFm0cJ3rMQkzxzmNp2B80VAUQvLM-wkjYPKGHcjjDzljLg2OKHC4GkhFefCB7y_BfV-9uo1OKRakbm_uJOLDq8oLpscopO3HNmONZqIhk3rTRhp_vJLX1g\",\"wk\":\"U_4pDhtd6v8Lk1YTADSTFt-tsqMJ8MY2ylOO9hbFhCSwdzOffyGsJ-inntM5zex0LXjWwBwHEUKVCirr\",\"iv\":\"HtM4eVvnDGht5i15\",\"ct\":\"t_CbNYGYE3A196tj3rxg_t61ANeu_CgpPjBPj7vIeaKZ1nkKT1HY3OCu0S07VRCa7RCmqxBXnsoFZAF1ffRPVSgKBDR67kvS-X1hYIeLhfnLaLq_vgCZTK03SZK2htXQCpLtVWGqaWTcgAValp3Pt7eKhKoEQoOzrSaqN475epvZQdj6chI75fi9MvUVFdfhU_njczDKCkcGFwi8qvtMZqCZWCxJnq_KPBDs6FfSFHSaOc4Rx6dB3lyrGH9NkfOM8MMg3IXZftjOHYb9Wz5JLGTXOk0xm5dRR4eQFg\"}",
+      "profile_kind" : "identity",
+      "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4c"
+    }, {
+      "name" : "profile_traveler",
+      "kind" : "profile",
+      "kid" : "vkey_vectors01",
+      "binding" : "veu_vectors01:traveler:vpi_01jf3k5m6n7p8q9r0s1t2v3w4d",
+      "plaintext" : "{\"given_name\":\"Rafael\",\"family_name\":\"Costa\",\"gender\":\"m\",\"birth_date\":\"2016-02-09\"}",
+      "randomness" : {
+        "eph_private_d" : "UHyiWiDRjWNXShBP5ZiKeG53WvIk-Xoxy-wmwBlwUFE",
+        "kem_m" : "fgePsiK0ReuA8859nO84fRfaJ6lTQDMw4La2gMv1SH8",
+        "dek" : "_MGZr6QX3DqWBllQ-8zg7LNScjubucpag0nbNZorP6w",
+        "wrap_iv" : "9d4CTLDhOiM71-B5",
+        "iv" : "HuWdyFeoFFToCMPn"
+      },
+      "intermediate" : {
+        "eph_public_point" : "BK8dggT53-b2cxEdPj2GSZov4xVek02IysOBHFqJPQo_YtQaJtaSA04wRARM5qpda3uINuOom7WOXBW1j6Tm2fI",
+        "ecdh_shared_secret" : "-yXGWwBNm1_7i1oj0d-TSt0ct2IwQqp6Ww9GC4sRHRQ",
+        "kem_ciphertext" : "pzDkpBpYMBDh3kikVOIe1rQTjSQ7Cip1OO4iarjNTvnO020-xQTEBuFc2T89h7_UsmlX2nKPJBRjvmJp0b6pRDqgCNnI8M2_ghC2DR-B4f-FDitj0NGK-QA91gpR7F8kTGB6nqCfmRovhxCG6wBNkWk8i8Fl9eh2KWmaDXIFxuf8fh97zhtb3RwxawXIK6Tx0iyvwPdT-d2v_NYldWvSX6fvRxJkpxGU7f1v4yw0T55hmljgTpYsyRD8ABvqg-hBOOITbV1lvbcHbiMNxFFcrQzO1YvIZ7fyGrkPg_reNlkpU1M97AfQcVLnQTf9TrywmyIISeSIs08rLqe-JURqUhUGWJFjyvuxqgjB1_HMMF9MWn2YEAfdpu5KVFBw1veSL_gX1tIdHGk8cCh546yr6CNAMm0LoPmYvkpYKiGDTYiO9u_Euk3Bg80ZpZbXIZoQrd3CX5eJq5gXw1ix0fPSxpO3Gkzz4BSP63cKWBxR5Yu7URx_BOgc5r8VWCh99zqTRphojfgxdRSG2tgc7GrCBVx6S6fYkwI4jIPKJ2mgujGtTkWlW1YGv_sN1WZl-FJRFTmE9jvhuUVlWaDAoKPwKMdVEuxo6HXGaP7q5zaU9F88shtetvTSS0x4fmXKef_RPKoy7pTPHZRNp-0AmYDD4jJD483yJFLSH8ARYI_CMHrbEYgX3sJsG6U_z5lN8_70SehbdV7an0w-vGy8SQ4jVqd3OtiJ-5jRYyXB6Eenzivl1uVOqyiAY0N-p4PHP2CryrQk18pO21OpPTkBTkVFyyi6IXkpfOaEWEGRoU6b7unj9sKV8ozKy9iINI1P58DNUsdg_XAjzglUty_-dT87F4_HooGMni-M1yEshMXa1Cza0Ri0c9plMd2GED7k0XFtGXOR5p9O-0yL6sjTrQKmLqj1_7SJHs1NT2QfYnR25Hw1_JHfWBi94Y2ed9auCoLly_C2nAjJUembivWFxjxufbxLRR_f9KIe2Sh_4K-Kc8_29mxmTilZIlbhYuV_4aNfxPs2NjHeol_cmP3iG2JMD-5Q7l9nLe4aRQiYsiGb9UaX6SeywEOgjPQx8Fpy8wVQ7oEy2TcIb9SqoFEAfyxBQWk1zlgBTJ6ElBnFBlougtgRrJpSVOrivyJ3f3MxjMloIa9TVeLWQJGrpC2plBc8CbSJrUQpwCkfFuWncI0H7ITItfbOvtPuIScnHSc6zJfePmplc6uTcgabGT981x-r8b3pcsSbHzymir7LUTGGQuR8bGTUBjOS3HW_SJU_uuvBI-P2akWTUGo2sWV4xobbDaTMRk3KKbRcCKurtkfZgPKtVut2p5O-AFVuvtXAPxd5HotIhF5XGu6EP9EpPX6JagJj08XPOjcgX7PfEOj5iLGMdQ6HVHhmK1-jGWsNWZ5i6468nB6M1OFUidNwyEuVkzVrdT81VuwBCj9hAsGxxwA",
+        "kem_shared_secret" : "auHKqL3E5Zl7Cg0SaFonwULZE2WHe5bu9D1hldlFQ2E",
+        "hkdf_ikm" : "-yXGWwBNm1_7i1oj0d-TSt0ct2IwQqp6Ww9GC4sRHRRq4cqovcTlmXsKDRJoWifBQtkTZYd7lu70PWGV2UVDYQ",
+        "hkdf_salt" : "aBNa7ZGezTl5jlzH8axMsJ99fsQYdM2FqXlJvQ2CDxI",
+        "hkdf_info" : "mowave-vault/v1/kek|vkey_vectors01",
+        "kek" : "w3dG0GZxONqEcStZ-xykbYy1_VQuL_Z5kTEtyFvaw5c",
+        "wk" : "9d4CTLDhOiM71-B5ACylnt_L0IUc1KwA1LM9GGJ4R1l0uUYeL8JLWpoq68iZwx7RMrQgMCgrR7TxV2AB",
+        "aad" : "mowave-vault/v1|ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM|profile|vkey_vectors01|veu_vectors01:traveler:vpi_01jf3k5m6n7p8q9r0s1t2v3w4d",
+        "ct" : "xvhtGjSsD_x-vHQ11rU7dey9RoMYedFOmNoUYfC5nlgvThgeTnvvQgIHXMse0plIMudJnUbUIv5d_tpxFZxbB3tg0YqrXVrYlVl2nw0UwmgeCxsNodL64dsalCFCwgGu6Fj3hw"
+      },
+      "envelope" : "{\"v\":1,\"alg\":\"ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM\",\"kid\":\"vkey_vectors01\",\"epk\":\"BK8dggT53-b2cxEdPj2GSZov4xVek02IysOBHFqJPQo_YtQaJtaSA04wRARM5qpda3uINuOom7WOXBW1j6Tm2fI\",\"kem\":\"pzDkpBpYMBDh3kikVOIe1rQTjSQ7Cip1OO4iarjNTvnO020-xQTEBuFc2T89h7_UsmlX2nKPJBRjvmJp0b6pRDqgCNnI8M2_ghC2DR-B4f-FDitj0NGK-QA91gpR7F8kTGB6nqCfmRovhxCG6wBNkWk8i8Fl9eh2KWmaDXIFxuf8fh97zhtb3RwxawXIK6Tx0iyvwPdT-d2v_NYldWvSX6fvRxJkpxGU7f1v4yw0T55hmljgTpYsyRD8ABvqg-hBOOITbV1lvbcHbiMNxFFcrQzO1YvIZ7fyGrkPg_reNlkpU1M97AfQcVLnQTf9TrywmyIISeSIs08rLqe-JURqUhUGWJFjyvuxqgjB1_HMMF9MWn2YEAfdpu5KVFBw1veSL_gX1tIdHGk8cCh546yr6CNAMm0LoPmYvkpYKiGDTYiO9u_Euk3Bg80ZpZbXIZoQrd3CX5eJq5gXw1ix0fPSxpO3Gkzz4BSP63cKWBxR5Yu7URx_BOgc5r8VWCh99zqTRphojfgxdRSG2tgc7GrCBVx6S6fYkwI4jIPKJ2mgujGtTkWlW1YGv_sN1WZl-FJRFTmE9jvhuUVlWaDAoKPwKMdVEuxo6HXGaP7q5zaU9F88shtetvTSS0x4fmXKef_RPKoy7pTPHZRNp-0AmYDD4jJD483yJFLSH8ARYI_CMHrbEYgX3sJsG6U_z5lN8_70SehbdV7an0w-vGy8SQ4jVqd3OtiJ-5jRYyXB6Eenzivl1uVOqyiAY0N-p4PHP2CryrQk18pO21OpPTkBTkVFyyi6IXkpfOaEWEGRoU6b7unj9sKV8ozKy9iINI1P58DNUsdg_XAjzglUty_-dT87F4_HooGMni-M1yEshMXa1Cza0Ri0c9plMd2GED7k0XFtGXOR5p9O-0yL6sjTrQKmLqj1_7SJHs1NT2QfYnR25Hw1_JHfWBi94Y2ed9auCoLly_C2nAjJUembivWFxjxufbxLRR_f9KIe2Sh_4K-Kc8_29mxmTilZIlbhYuV_4aNfxPs2NjHeol_cmP3iG2JMD-5Q7l9nLe4aRQiYsiGb9UaX6SeywEOgjPQx8Fpy8wVQ7oEy2TcIb9SqoFEAfyxBQWk1zlgBTJ6ElBnFBlougtgRrJpSVOrivyJ3f3MxjMloIa9TVeLWQJGrpC2plBc8CbSJrUQpwCkfFuWncI0H7ITItfbOvtPuIScnHSc6zJfePmplc6uTcgabGT981x-r8b3pcsSbHzymir7LUTGGQuR8bGTUBjOS3HW_SJU_uuvBI-P2akWTUGo2sWV4xobbDaTMRk3KKbRcCKurtkfZgPKtVut2p5O-AFVuvtXAPxd5HotIhF5XGu6EP9EpPX6JagJj08XPOjcgX7PfEOj5iLGMdQ6HVHhmK1-jGWsNWZ5i6468nB6M1OFUidNwyEuVkzVrdT81VuwBCj9hAsGxxwA\",\"wk\":\"9d4CTLDhOiM71-B5ACylnt_L0IUc1KwA1LM9GGJ4R1l0uUYeL8JLWpoq68iZwx7RMrQgMCgrR7TxV2AB\",\"iv\":\"HuWdyFeoFFToCMPn\",\"ct\":\"xvhtGjSsD_x-vHQ11rU7dey9RoMYedFOmNoUYfC5nlgvThgeTnvvQgIHXMse0plIMudJnUbUIv5d_tpxFZxbB3tg0YqrXVrYlVl2nw0UwmgeCxsNodL64dsalCFCwgGu6Fj3hw\"}",
+      "profile_kind" : "traveler",
+      "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4d"
+    }, {
+      "name" : "profile_loyalty",
+      "kind" : "profile",
+      "kid" : "vkey_vectors01",
+      "binding" : "veu_vectors01:loyalty:vpi_01jf3k5m6n7p8q9r0s1t2v3w4e",
+      "plaintext" : "{\"program\":\"LA\",\"account_number\":\"123456789\"}",
+      "randomness" : {
+        "eph_private_d" : "H_ISeDio20QYKckklLHsHqBvkNlveMX4shKd_YHuxbI",
+        "kem_m" : "MkBP9HXa-3yADo-LxIETk2vhFPVe6v58kjOvXyegt4o",
+        "dek" : "m20fZiyOXmua6_ywUQCZ3tsFhd7VFUN8dFOuXgMI57M",
+        "wrap_iv" : "bOGs2bICBSNfaSNB",
+        "iv" : "m6NIsTw2-bwR9pax"
+      },
+      "intermediate" : {
+        "eph_public_point" : "BNMh4MQPt_A6TZGv72YgGHVHUFZxyaCEs4JQQyc8kHf2rg04yhZLh1zEJMsMClBKepsBPHfvZOl8ESRJSMc8GCQ",
+        "ecdh_shared_secret" : "NjEwicg2wkLWu2cQnEuRBGpf_hq0eIwE94T9RkzJgKM",
+        "kem_ciphertext" : "vdVJCtbuYraykQCC6CTRb01067VMPzvlUTq6zqFPamSTICo8-MsW1lZuCCiqG-s3JDV_r4kYfCsWj28UDO56z8SPbG6K-Y7R_J2j7axakpzZbOZEx7bM2pf3EnpXsXm1wEI_XbJWU61StHO3_75plZcaebbnAsurD4spRmFy-2SP_IZt0cQsH674tAU6-mwnoo8_4NK96zZTIhyQ3HSIZ4lGZB0XbZIop5_mGpif1kG3_CB9er-yx-sdPYwyHv909M5bw5J3llO4F0uICyV3E87WKa4ZBo64oACqnmirj5n7oyj5QavjkvMblM6kzIu_9qNg5uwkNCvRvxsyrSJhjoWB-E_J3-f6sBos24ctIeawMxt-8ck0SVC2ZcK_ghv2gYzFPlSlI2CCci1qSYipuSQj3bRV9MgA_zipav_KFQfD-MQQaIlLDmcU3jRy78tiPvx2CU2NsGwdDddG-cCxD0rHVsQy9kp9fQqHoebXJR88hglrmifw4CG3SiJlNFTKvM51Xt1UUcyXpxAGnL6acRI5s_G_yDm7k_0QakGH5iVOXzjZAjB7nOn5WGy8Sae6WOt_jmTACYp2tmLknm-hDrtD6qpzw8Ip4P44lKIQH3m8qV2WQoS6NjdiyR5sJd3NMuYkpxgsZl1zNnA-KdyX6mXwsxkP9tpeA_q-XTFykvQsCn5mKlJLJeDJsFGIfSJRXLFr5sppdW21YE3GCNGJex6LE7YkuxvAFuGaq2AX0AzrENlmx8m2k5aTtdaPuApD9lAdeLMD5o1CueVkm0diC08QfgWy2WEp7raTJb9200AimwQHV6ykVnVbPgGk5OQa5iJ4PVjshFGbjml-qqgYIu0iToC3bAKSW0y_Lq_iXZ2nhctbyWYFjyumDQ20M9qaSJp7KC-DW0K2s1ZRsl14objhf28xriWHEyt9cqTjByXrw8qeM5FU_oxKMksdUdbZKtLY-5Nm7lxW5_qrkZWxq4dZI9bM7IUvnwLCX-pfliKBsh0Cjf2YZuYUtaMTDQXIGzW4is6cA-UMDeXQSU7PG1jih8KdvTS6DUPbxhtv6aFGgsD7s57lDJ8qcMtikYXU1XD2iIvkr3o8-i2RU1KrD4FtLLpqPknTDUgL-k_hDj01AtQ1MgiuvDgpznfRU-XlmGTfeyD7LNnmSRakHA6xx2z9I5n_9A0nzPKlCQJy7lBuiF-lDHEGZt64Xc7q3PEvFBHM2wg5ESYro19EoXtNcT3FzdfcC-p2DGeo7yWcaaLk71GqM2D3lAWZz3CG_6xzq9wgBkeMnz2n2tYeDQHXKEBzhueh6vKMPQscpV7AJuw_NfYOuZ1BNYdXwydfHs7pPqMl30S2FcZ8Uy509AK2yjEnOzuz61IP9KbjZLESb0ARvORR-0D8w_CxaDNDgqy4GHlzyB_yI09gfM0_J0WiyO6DXvIvOqMYywrk0irCtmI",
+        "kem_shared_secret" : "7qNHsYhcRS8S3IXBDfXc4nb7aU3zmoB4Vavg5sngcHg",
+        "hkdf_ikm" : "NjEwicg2wkLWu2cQnEuRBGpf_hq0eIwE94T9RkzJgKPuo0exiFxFLxLchcEN9dzidvtpTfOagHhVq-DmyeBweA",
+        "hkdf_salt" : "4IW15RuBExrojOlIkXiL3LAzqaSNuAXo7Ol6WaZC7po",
+        "hkdf_info" : "mowave-vault/v1/kek|vkey_vectors01",
+        "kek" : "RN1MuXXcSSz9CovFj52BRDzx15YRonpxuNRxeLL8MlM",
+        "wk" : "bOGs2bICBSNfaSNBkQQFRt8OaHSbxxTdwYTuu2DlSqecWv4XYUExXTIj0ZUwIpUOKC5rC1Q1pL_bCDuh",
+        "aad" : "mowave-vault/v1|ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM|profile|vkey_vectors01|veu_vectors01:loyalty:vpi_01jf3k5m6n7p8q9r0s1t2v3w4e",
+        "ct" : "mM3fgZgyxlf28hmfq7vcBujA3mFltiUPwd6SWZD55RpxWGXMUDXJGaYcSNvr_UuTTVFA4a2KbNCeuJ9xQg"
+      },
+      "envelope" : "{\"v\":1,\"alg\":\"ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM\",\"kid\":\"vkey_vectors01\",\"epk\":\"BNMh4MQPt_A6TZGv72YgGHVHUFZxyaCEs4JQQyc8kHf2rg04yhZLh1zEJMsMClBKepsBPHfvZOl8ESRJSMc8GCQ\",\"kem\":\"vdVJCtbuYraykQCC6CTRb01067VMPzvlUTq6zqFPamSTICo8-MsW1lZuCCiqG-s3JDV_r4kYfCsWj28UDO56z8SPbG6K-Y7R_J2j7axakpzZbOZEx7bM2pf3EnpXsXm1wEI_XbJWU61StHO3_75plZcaebbnAsurD4spRmFy-2SP_IZt0cQsH674tAU6-mwnoo8_4NK96zZTIhyQ3HSIZ4lGZB0XbZIop5_mGpif1kG3_CB9er-yx-sdPYwyHv909M5bw5J3llO4F0uICyV3E87WKa4ZBo64oACqnmirj5n7oyj5QavjkvMblM6kzIu_9qNg5uwkNCvRvxsyrSJhjoWB-E_J3-f6sBos24ctIeawMxt-8ck0SVC2ZcK_ghv2gYzFPlSlI2CCci1qSYipuSQj3bRV9MgA_zipav_KFQfD-MQQaIlLDmcU3jRy78tiPvx2CU2NsGwdDddG-cCxD0rHVsQy9kp9fQqHoebXJR88hglrmifw4CG3SiJlNFTKvM51Xt1UUcyXpxAGnL6acRI5s_G_yDm7k_0QakGH5iVOXzjZAjB7nOn5WGy8Sae6WOt_jmTACYp2tmLknm-hDrtD6qpzw8Ip4P44lKIQH3m8qV2WQoS6NjdiyR5sJd3NMuYkpxgsZl1zNnA-KdyX6mXwsxkP9tpeA_q-XTFykvQsCn5mKlJLJeDJsFGIfSJRXLFr5sppdW21YE3GCNGJex6LE7YkuxvAFuGaq2AX0AzrENlmx8m2k5aTtdaPuApD9lAdeLMD5o1CueVkm0diC08QfgWy2WEp7raTJb9200AimwQHV6ykVnVbPgGk5OQa5iJ4PVjshFGbjml-qqgYIu0iToC3bAKSW0y_Lq_iXZ2nhctbyWYFjyumDQ20M9qaSJp7KC-DW0K2s1ZRsl14objhf28xriWHEyt9cqTjByXrw8qeM5FU_oxKMksdUdbZKtLY-5Nm7lxW5_qrkZWxq4dZI9bM7IUvnwLCX-pfliKBsh0Cjf2YZuYUtaMTDQXIGzW4is6cA-UMDeXQSU7PG1jih8KdvTS6DUPbxhtv6aFGgsD7s57lDJ8qcMtikYXU1XD2iIvkr3o8-i2RU1KrD4FtLLpqPknTDUgL-k_hDj01AtQ1MgiuvDgpznfRU-XlmGTfeyD7LNnmSRakHA6xx2z9I5n_9A0nzPKlCQJy7lBuiF-lDHEGZt64Xc7q3PEvFBHM2wg5ESYro19EoXtNcT3FzdfcC-p2DGeo7yWcaaLk71GqM2D3lAWZz3CG_6xzq9wgBkeMnz2n2tYeDQHXKEBzhueh6vKMPQscpV7AJuw_NfYOuZ1BNYdXwydfHs7pPqMl30S2FcZ8Uy509AK2yjEnOzuz61IP9KbjZLESb0ARvORR-0D8w_CxaDNDgqy4GHlzyB_yI09gfM0_J0WiyO6DXvIvOqMYywrk0irCtmI\",\"wk\":\"bOGs2bICBSNfaSNBkQQFRt8OaHSbxxTdwYTuu2DlSqecWv4XYUExXTIj0ZUwIpUOKC5rC1Q1pL_bCDuh\",\"iv\":\"m6NIsTw2-bwR9pax\",\"ct\":\"mM3fgZgyxlf28hmfq7vcBujA3mFltiUPwd6SWZD55RpxWGXMUDXJGaYcSNvr_UuTTVFA4a2KbNCeuJ9xQg\"}",
+      "profile_kind" : "loyalty",
+      "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4e"
+    } ],
+    "swapped_item" : {
+      "envelope" : "{\"v\":1,\"alg\":\"ECDH-P256+ML-KEM-768/HKDF-SHA256/A256GCM\",\"kid\":\"vkey_vectors01\",\"epk\":\"BGj7HwzaRslb1qRlEz7BIExepFuLFwoRNMhdWh4TGed6eKAZIUTfowJy82FIbHDyNoISBcjKRIpmSOg_ggVlyTk\",\"kem\":\"vifPt7_oMRvhjwTEpTfmdHM4Ylld4VJNrI51A2BZ0bWpIZotqGemKEO820dpKMnsj-Jgz_Env_YaUdX3FKfbKHx6Thc2uCN94P2qG3fASv2W3uxFRzMjscanISQkWnlieK_xmwnpdlZBCDy-EZNQRIV12gm8P7bwUwVCw8YxTxvy9xslqBbdIrdUxApmRGIQ0rg_tUdZb4InPujS2OeIWA15DTKH9pWmnWGLFXBzembPqNRvX8yqpMCpIjekmSsrUM86U-i_XM-az3ZbuF0I01Y8AyjQZT1iTSSc2YpybbM-Z12M1nNfC6Bhhnb-SnvsFJ4rK2ZdDN_t6pwN2F03sAFNrIGBdDpPfMuHQU9jwvHDZBAosfaUHagLTohlfkk9tpSlGPC9zzkqib2om0blgcaN0MRffjn7b8DaMQpRPeMXw5Hi1_dNO28gB8UEQywLDTycLw6uLi8e6fJ6LaS00vdRsOKGAyMqlJ7oPxvXKC_zX4uEm4nh3yaCYC40VFWD2WQvJwHchHIXtFoUslJ2GPrEmPSoghcOnrImz3iFWA9S4qxzLnzVM-egU6a6j4rAwUFDxDV1qHgTp0Yb1l-6f7pO4WuwCYbWUGdn4uT3C_60TAJvx-RXQ2GNXoQNOg374BwtDv8LCztNWlW5EpYDEKJhwsO3QGJoa8mOpH0smElfzRCXPF-AW8fXRisq8rY3-MvpykTVIUbHAa7_KoYW8xKh8oDifZpX_wn7XZPtiPnJTlpv2zaYipGlXUmfdQh2XDWVxlOaAED8v5gQYIOnUMkr6IT4csj-SWY209_vRZprcwi3q8gpHBmdMBkW2EXZZ9xwHu5esgSuM3kmJt4ufScrHQXHHezIlMJNlQ3lYz1fSFo9Qk3smKpt6o4Y3JXdxqXRx2SQWvCLwe8mBgVOjV7xDWfpSd3DXZ47eO3ucwMVjhfk-IiANZ5uWiv5czvNlKh2aAVlbJdniWPS4c1_c1djMYa7jydKa3BaMIT8sEwogOoelJOyfrzJtwj4NXlUWC1ZPj6cGeGf5sNgfevwqRLBV3n52BuSFgMeA0uY3HfykRg0ED2Gt99OC-UVAa0eoEkxaGyB9upQ5M25j-hRAiGEVGNu4ot-QA601wiNdzk-kJNNqne_amhdpvsby7MUJw6G5swPrHImbmm7bluLGaMe50vYDFgeT0geR1WzpahZB0dO6dnHSa9NuSm1MDELV40dpeDthhU8lam9JfpasILF48okdnLicvMwoBJql7PiTmmZqRN-vHwtnZnw6y5_RmsltAcAUzqlYDxwBIYsJjDlkwQn5EwKNXV4JRdj-PTteBriDxjRGvAx8Nt0o86bxUXQtBor4xlcLZD0XDrg-tDSsjyR9qs6fMvK1WQkuEQhWZFyKONAYTTnXXLWp7Qy27YXC1OC8THkQ45ujGRRUbp1LIEn6pHtrmWqi9RPdN8\",\"wk\":\"y86PSOPKpGqnSoQWAAiidWR0Aysz2vlwTgovikgLI2f-0dmcTyfSm7SKx1FclCSH6ZwSmJqp-iiC8GhS\",\"iv\":\"vJPTuwMFO7a_T_gM\",\"ct\":\"X7eigE-pjMBOD2qRCs-Ptv8r1fKOMyoeq8gM17o4YS6hHGIuGuUo3vLa4rOOdlcFxeRhz6UeHRQrKnbHIS_BYGA_rt_KmZoTsEtdQGdXWRr9z1sH28Aj\"}",
+      "binding" : "veu_vectors01:contact:vpi_01jf3k5m6n7p8q9r0s1t2v3w4b",
+      "error" : "invalid_envelope"
+    },
+    "booking_actions" : [ {
+      "action" : "cancel",
+      "purchase" : "vpur_vectors01",
+      "reference" : "vta_01jf3k5m6n7p8q9r0s1t2v3w4x",
+      "refund_minor" : 16240,
+      "refund_to" : "original_form_of_payment",
+      "currency" : "USD",
+      "issued_at" : 1796400100,
+      "text" : "mowave-vault-booking/v1\naction:cancel\npurchase:vpur_vectors01\nreference:vta_01jf3k5m6n7p8q9r0s1t2v3w4x\nrefund:16240\nrefund_to:original_form_of_payment\ncurrency:USD\nissued_at:1796400100",
+      "signature_raw" : "fX5g8vS1DtDV09oaFbByRnR8-1WrWl2IX_xMgJHM9-2YEufz9UOBZQTaKkV4rRJkZ0Ftxcb68qXeOrNPLLxNGA",
+      "signature_der" : "MEUCIH1-YPL0tQ7Q1dPaGhWwckZ0fPtVq1pdiF_8TICRzPftAiEAmBLn8_VDgWUE2ipFeK0SZGdBbcXG-vKl3jqzTyy8TRg"
+    }, {
+      "action" : "cancel",
+      "purchase" : "vpur_vectors01",
+      "reference" : "vta_01jf3k5m6n7p8q9r0s1t2v3w4z",
+      "refund_minor" : 16240,
+      "refund_to" : "card",
+      "currency" : "USD",
+      "issued_at" : 1796400102,
+      "text" : "mowave-vault-booking/v1\naction:cancel\npurchase:vpur_vectors01\nreference:vta_01jf3k5m6n7p8q9r0s1t2v3w4z\nrefund:16240\nrefund_to:card\ncurrency:USD\nissued_at:1796400102",
+      "signature_raw" : "9WIP4BscNfmFttudF-sablhA9OuRSaJy24zgJXTjVMitylgv7Q6475R6UquH3xOLM61jzTUJzT2dZG4urlvm7Q",
+      "signature_der" : "MEYCIQD1Yg_gGxw1-YW2250X6xpuWED065FJonLbjOAldONUyAIhAK3KWC_tDrjvlHpSq4ffE4szrWPNNQnNPZ1kbi6uW-bt"
+    }, {
+      "action" : "cancel",
+      "purchase" : "vpur_vectors01",
+      "reference" : "vta_01jf3k5m6n7p8q9r0s1t2v3w50",
+      "refund_minor" : 9800,
+      "refund_to" : "voucher",
+      "currency" : "USD",
+      "issued_at" : 1796400103,
+      "text" : "mowave-vault-booking/v1\naction:cancel\npurchase:vpur_vectors01\nreference:vta_01jf3k5m6n7p8q9r0s1t2v3w50\nrefund:9800\nrefund_to:voucher\ncurrency:USD\nissued_at:1796400103",
+      "signature_raw" : "DjPibfdvsoKH-guVUMy2haCAZcwV56Q9xQKUOFBlQgtB1h6dc0ikviPJJVb3UqrzUwkPwwAxO1DJN70tftCNpA",
+      "signature_der" : "MEQCIA4z4m33b7KCh_oLlVDMtoWggGXMFeekPcUClDhQZUILAiBB1h6dc0ikviPJJVb3UqrzUwkPwwAxO1DJN70tftCNpA"
+    }, {
+      "action" : "cancel",
+      "purchase" : "vpur_vectors01",
+      "reference" : "vta_01jf3k5m6n7p8q9r0s1t2v3w51",
+      "refund_minor" : 0,
+      "refund_to" : null,
+      "currency" : "EUR",
+      "issued_at" : 1796400104,
+      "text" : "mowave-vault-booking/v1\naction:cancel\npurchase:vpur_vectors01\nreference:vta_01jf3k5m6n7p8q9r0s1t2v3w51\nrefund:0\nrefund_to:none\ncurrency:EUR\nissued_at:1796400104",
+      "signature_raw" : "7lc-cV0L0ijOiuoRjK-JC1edOvNTv2YkxisHoJyu1HZNLceCyiFDjYjpLYNHQF-XeMTIC5ZDPVxzeR_LU8cRpA",
+      "signature_der" : "MEUCIQDuVz5xXQvSKM6K6hGMr4kLV50681O_ZiTGKwegnK7UdgIgTS3HgsohQ42I6S2DR0Bfl3jEyAuWQz1cc3kfy1PHEaQ"
+    }, {
+      "action" : "change",
+      "purchase" : "vpur_vectors01",
+      "reference" : "vta_01jf3k5m6n7p8q9r0s1t2v3w4y",
+      "refund_minor" : 0,
+      "refund_to" : null,
+      "currency" : "BRL",
+      "issued_at" : 1796400101,
+      "remove_slices" : [ "sli_0000AbCd01" ],
+      "add_slices" : [ {
+        "origin" : "GRU",
+        "destination" : "LIS",
+        "departure_date" : "2027-03-12"
+      } ],
+      "new_total_minor" : 912000,
+      "penalty_minor" : null,
+      "change_text" : "remove:sli_0000AbCd01\nadd:GRU|LIS|2027-03-12\nnew_total:912000\npenalty:0",
+      "change_digest" : "2dd462457d31aeac7cfa86796c20142d85cf84a99c0d2a49f3cd6ece4fd91092",
+      "text" : "mowave-vault-booking/v1\naction:change\npurchase:vpur_vectors01\nreference:vta_01jf3k5m6n7p8q9r0s1t2v3w4y\nrefund:0\nrefund_to:none\ncurrency:BRL\nchange:2dd462457d31aeac7cfa86796c20142d85cf84a99c0d2a49f3cd6ece4fd91092\nissued_at:1796400101",
+      "signature_raw" : "MPIBy9nPjIMbbyv2JKTyq0xhXL_5wYW57tMDFCm02SptrBV0bxjodQapjyWApSjy0O1EdH4-1xlCOpuHYj93HQ",
+      "signature_der" : "MEQCIDDyAcvZz4yDG28r9iSk8qtMYVy_-cGFue7TAxQptNkqAiBtrBV0bxjodQapjyWApSjy0O1EdH4-1xlCOpuHYj93HQ"
+    }, {
+      "action" : "change",
+      "purchase" : "vpur_vectors01",
+      "reference" : "vta_01jf3k5m6n7p8q9r0s1t2v3w52",
+      "refund_minor" : 12000,
+      "refund_to" : "original_form_of_payment",
+      "currency" : "USD",
+      "issued_at" : 1796400105,
+      "remove_slices" : [ "sli_0000AbCd01", "sli_0000AbCd02" ],
+      "add_slices" : [ {
+        "origin" : "JFK",
+        "destination" : "LIS",
+        "departure_date" : "2027-03-12"
+      }, {
+        "origin" : "LIS",
+        "destination" : "JFK",
+        "departure_date" : "2027-03-20"
+      } ],
+      "new_total_minor" : 145920,
+      "penalty_minor" : 5000,
+      "change_text" : "remove:sli_0000AbCd01,sli_0000AbCd02\nadd:JFK|LIS|2027-03-12\nadd:LIS|JFK|2027-03-20\nnew_total:145920\npenalty:5000",
+      "change_digest" : "e8c43acdaebdc08c4ebeb819ad7643721d882c5cdafa58bf158afcda88e82e7a",
+      "text" : "mowave-vault-booking/v1\naction:change\npurchase:vpur_vectors01\nreference:vta_01jf3k5m6n7p8q9r0s1t2v3w52\nrefund:12000\nrefund_to:original_form_of_payment\ncurrency:USD\nchange:e8c43acdaebdc08c4ebeb819ad7643721d882c5cdafa58bf158afcda88e82e7a\nissued_at:1796400105",
+      "signature_raw" : "WVK3t3OII5gR1D8KV_F57_xz8pI_tJZTAI93uZwFn8r5aYmtsg5cXgFurcrBd0Jvq3Ll11kl04rtMMZxPxjXbA",
+      "signature_der" : "MEUCIFlSt7dziCOYEdQ_Clfxee_8c_KSP7SWUwCPd7mcBZ_KAiEA-WmJrbIOXF4Bbq3KwXdCb6ty5ddZJdOK7TDGcT8Y12w"
+    } ],
+    "challenges" : [ {
+      "fields" : {
+        "purchase" : "vpur_vectors08",
+        "attempt" : 1,
+        "end_user" : "veu_vectors01",
+        "card" : "vcard_vectors01",
+        "store" : "flights.mowave",
+        "amount" : 182400,
+        "currency" : "USD",
+        "items" : "57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59",
+        "nonce" : "PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y",
+        "expires_at" : 1796404800,
+        "profile" : [ {
+          "role" : "contact",
+          "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4a",
+          "types" : [ "name", "email", "phone" ]
+        }, {
+          "role" : "passenger.1",
+          "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4c",
+          "types" : [ "name", "gender", "birth_date", "passport" ]
+        }, {
+          "role" : "passenger.2",
+          "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4d",
+          "types" : [ "name", "email", "phone", "gender", "birth_date", "passport" ]
+        }, {
+          "role" : "loyalty.1",
+          "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4e",
+          "types" : [ "account" ]
+        } ]
+      },
+      "item_list" : [ {
+        "name" : "Flight GRU-LIS 2027-03-10, 2 passengers",
+        "quantity" : 1,
+        "unit_amount_minor" : 182400,
+        "url" : "mowave:flights/off_0000AbCd"
+      } ],
+      "items_hash" : "57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59",
+      "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+gender+birth_date+passport,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4d:name+email+phone+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e:account\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800"
+    }, {
+      "fields" : {
+        "purchase" : "vpur_vectors09",
+        "attempt" : 1,
+        "end_user" : "veu_vectors01",
+        "card" : "vcard_vectors01",
+        "store" : "everyday.mowave.test",
+        "amount" : 2298,
+        "currency" : "USD",
+        "items" : "4254591fa177ad3ff6faedb681012b9d1d5a99343e48a2465f7763f7e5615894",
+        "nonce" : "jq1Se05GCBH41VzaGl5Ow4zRY3heXYD6tOw-_clsEdY",
+        "expires_at" : 1796405400,
+        "profile" : [ {
+          "role" : "contact",
+          "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4a",
+          "types" : [ "name", "email", "phone" ]
+        }, {
+          "role" : "shipping_address",
+          "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4b",
+          "types" : [ "address" ]
+        } ]
+      },
+      "item_list" : [ {
+        "name" : "Coffee beans 1 kg",
+        "quantity" : 1,
+        "unit_amount_minor" : 1299,
+        "url" : "http://everyday.mowave.test/products/coffee-1kg"
+      } ],
+      "items_hash" : "4254591fa177ad3ff6faedb681012b9d1d5a99343e48a2465f7763f7e5615894",
+      "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors09\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:2298\ncurrency:USD\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,shipping_address=vpi_01jf3k5m6n7p8q9r0s1t2v3w4b:address\nitems:4254591fa177ad3ff6faedb681012b9d1d5a99343e48a2465f7763f7e5615894\nnonce:jq1Se05GCBH41VzaGl5Ow4zRY3heXYD6tOw-_clsEdY\nexpires_at:1796405400"
+    }, {
+      "fields" : {
+        "purchase" : "vpur_vectors10",
+        "attempt" : 1,
+        "end_user" : "veu_vectors01",
+        "card" : "vcard_vectors01",
+        "store" : "stays.mowave",
+        "amount" : 64500,
+        "currency" : "BRL",
+        "items" : "c51369639cd5882fed28b2d5b62ef1365315b7c34c0f499617496e6b90162b07",
+        "nonce" : "eZ8YS0SBbhE6XYUkKSd7MJoe6yFvCZgPyOquoMD3g5A",
+        "expires_at" : 1796406000,
+        "profile" : [ {
+          "role" : "contact",
+          "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4a",
+          "types" : [ "name", "email", "phone" ]
+        }, {
+          "role" : "guest.1",
+          "item" : "vpi_01jf3k5m6n7p8q9r0s1t2v3w4c",
+          "types" : [ "name" ]
+        } ]
+      },
+      "item_list" : [ {
+        "name" : "Hotel Mar Azul, 2027-03-10 to 2027-03-13, 1 guest",
+        "quantity" : 1,
+        "unit_amount_minor" : 64500,
+        "url" : "mowave:stays/quo_0000AbCd"
+      } ],
+      "items_hash" : "c51369639cd5882fed28b2d5b62ef1365315b7c34c0f499617496e6b90162b07",
+      "text" : "mowave-vault-approval/v1\npurchase:vpur_vectors10\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:stays.mowave\namount:64500\ncurrency:BRL\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,guest.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name\nitems:c51369639cd5882fed28b2d5b62ef1365315b7c34c0f499617496e6b90162b07\nnonce:eZ8YS0SBbhE6XYUkKSd7MJoe6yFvCZgPyOquoMD3g5A\nexpires_at:1796406000"
+    } ],
+    "invalid_challenges" : [ "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+gender+birth_date+passport,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4d:name+email+phone+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e:account\ngrant:vpg_01jf3k5m6n7p8q9r0s1t2v3w4x\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800", "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4d:name+email+phone+gender+birth_date+passport,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e:account\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800", "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:agent=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+gender+birth_date+passport,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4d:name+email+phone+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e:account\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800", "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+gender+birth_date+passport,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+email+phone+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e:account\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800", "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:gender+name+birth_date+passport,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4d:name+email+phone+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e:account\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800", "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+name+birth_date+passport,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4d:name+email+phone+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e:account\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800", "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+gender+birth_date+visa,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4d:name+email+phone+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e:account\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800", "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+passport,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+gender+birth_date+passport,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4d:name+email+phone+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e:account\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800", "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+gender+birth_date+passport,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4d:name+email+phone+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800", "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:contact=vpi_01jf3k5m6n7p8q9r0s1t2v3w4a:name+email+phone,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+gender+birth_date+passport,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4d:name+email+phone+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e:\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800", "mowave-vault-approval/v1\npurchase:vpur_vectors08\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:flights.mowave\namount:182400\ncurrency:USD\nprofile:contact=vpi_01JF3K5M6N7P8Q9R0S1T2V3W4A:name+email+phone,passenger.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4c:name+gender+birth_date+passport,passenger.2=vpi_01jf3k5m6n7p8q9r0s1t2v3w4d:name+email+phone+gender+birth_date+passport,loyalty.1=vpi_01jf3k5m6n7p8q9r0s1t2v3w4e:account\nitems:57b9d5d2474289455f6bebde56dc89daaec34247606843dabb66f5fac122fe59\nnonce:PRk2v3Ln032OFemXykGh3ar-I7SPHUz5QbzVVY-aU0Y\nexpires_at:1796404800" ]
+  },
   "approval_assertion" : {
     "challenge_text" : "mowave-vault-approval/v1\npurchase:vpur_vectors01\nattempt:1\nend_user:veu_vectors01\ncard:vcard_vectors01\nstore:everyday.mowave.test\namount:2599\ncurrency:USD\nitems:354e4933ab7023b365bd134f944737675209415b30a7123fa43cbe031dbb0c99\nnonce:Gftf59cm7VEioRI7YFLiz-ayfvnOoCB75_Bul0-taQU\nexpires_at:1796400000",
     "challenge_client_data_hash" : "XqZkqOopZc8Vdiss_3L-gPWNYaCaIIWepN6-kC4EbAU",

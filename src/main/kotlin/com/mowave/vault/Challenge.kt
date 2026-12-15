@@ -20,7 +20,36 @@ data class ApprovalChallenge @JvmOverloads constructor(
     val category: String? = null,
     /** Renewal the end user signs for a subscription, or null. */
     val recurring: Recurring? = null,
+    /**
+     * Profile items that go to the store or travel partner, one per role in the fixed order, each
+     * with the field types that go (never the values), or null without profile data.
+     */
+    val profile: List<ProfileRole>? = null,
 )
+
+/**
+ * One role of the profile line: what the item does in the action (contact, passenger.1...), the
+ * item (vpi_...) and the field types that go to the store or partner (name, passport...), in the
+ * order of ProfileFields.FIELD_TYPES.
+ */
+data class ProfileRole(val role: String, val item: String, val types: List<String>) {
+    /**
+     * Item kind as the purchase JSON carries it (contact, traveler...), for VaultStrings.kindText;
+     * never part of the challenge nor of equality.
+     */
+    var kind: String? = null
+        private set
+
+    constructor(role: String, item: String, types: List<String>, kind: String?) : this(role, item, types) {
+        this.kind = kind
+    }
+
+    /** The role without its number: contact, shipping_address, billing_address, identity, passenger, guest or loyalty. */
+    val base: String get() = role.substringBefore('.')
+
+    /** The number after the dot (passenger.2 is 2), or null for roles without one. */
+    val number: Int? get() = if (role.contains('.')) role.substringAfter('.').toIntOrNull() else null
+}
 
 /** Subscription renewal in the signed challenge: amount per period in minor units, interval and interval count. */
 data class Recurring(
@@ -45,6 +74,7 @@ object Challenges {
     private val BASE = listOf("purchase", "attempt", "end_user", "card", "store", "amount", "currency")
     private val TAIL = listOf("items", "nonce", "expires_at")
     private val RECURRING = listOf("recurring_amount", "recurring_interval", "recurring_interval_count")
+    private val PROFILE = listOf("profile")
 
     /** Categories that carry the category line; only the device approves them. */
     @JvmField
@@ -88,6 +118,8 @@ object Challenges {
             out += "recurring_interval" to r.interval
             out += "recurring_interval_count" to r.intervalCount
         }
+        // PF3: a linha profile, depois da recorrência e antes de items.
+        if (c.profile != null) out += "profile" to profileLine(c.profile)
         out += "items" to c.items
         out += "nonce" to c.nonce
         out += "expires_at" to c.expiresAt
@@ -112,7 +144,7 @@ object Challenges {
         val lines = text.split("\n")
         if (lines.size < BASE.size + TAIL.size + 1 || lines[0] != HEADER) throw bad()
         // Só chaves conhecidas, cada uma uma vez, na ordem fixa; o encode abaixo confere o resto.
-        val known = BASE + listOf("installments", "category") + RECURRING + TAIL
+        val known = BASE + listOf("installments", "category") + RECURRING + PROFILE + TAIL
         val v = HashMap<String, String>()
         var last = -1
         for (line in lines.drop(1)) {
@@ -152,6 +184,7 @@ object Challenges {
         } else {
             null
         }
+        val profile = v["profile"]?.let { parseProfileLine(it) }
         val c = ApprovalChallenge(
             purchase = v.getValue("purchase"),
             attempt = attempt.toInt(),
@@ -166,9 +199,44 @@ object Challenges {
             installments = installments.toInt(),
             category = category,
             recurring = recurring,
+            profile = profile,
         )
         if (encode(c) != text) throw bad()
         return c
+    }
+
+    /**
+     * The profile line: role=item:type+type entries separated by commas, roles valid and in the
+     * fixed order (ProfileFields.ROLES, numbered roles by their number), each role once, items vpi_
+     * ids, the same item in two roles only for loyalty accounts, and the field types known, not
+     * empty, without repeats, in ProfileFields.FIELD_TYPES order and all of them types of an item
+     * kind the role takes. Anything else throws invalid_challenge.
+     */
+    @JvmStatic
+    fun profileLine(roles: List<ProfileRole>): String {
+        if (roles.isEmpty()) throw bad()
+        val seen = HashSet<String>()
+        val people = HashSet<String>()
+        var last: String? = null
+        for (r in roles) {
+            if (!r.role.startsWith("loyalty.") && !people.add(r.item)) throw bad()
+            if (!ProfileFields.validRole(r.role) || !ProfileFields.isItemId(r.item) || !seen.add(r.role)) throw bad()
+            if (last != null && ProfileFields.order(last) >= ProfileFields.order(r.role)) throw bad()
+            if (!ProfileFields.typesInOrder(r.types) || !ProfileFields.typesFitRole(r.role, r.types)) throw bad()
+            last = r.role
+        }
+        return roles.joinToString(",") { "${it.role}=${it.item}:${it.types.joinToString("+")}" }
+    }
+
+    private fun parseProfileLine(line: String): List<ProfileRole> {
+        val out = line.split(",").map {
+            val eq = it.indexOf('=')
+            val colon = it.indexOf(':', eq + 1)
+            if (eq <= 0 || colon <= eq) throw bad()
+            ProfileRole(it.substring(0, eq), it.substring(eq + 1, colon), it.substring(colon + 1).split("+"))
+        }
+        if (profileLine(out) != line) throw bad()
+        return out
     }
 
     /** SHA-256 hex of one line per item: name TAB quantity TAB unit price TAB url. */

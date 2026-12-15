@@ -28,6 +28,9 @@ enum class EnvelopeKind(val wire: String) {
     CARD("card"),
     CONTACT("contact"),
     CVV("cvv"),
+
+    /** A profile item (contact, address, identity, traveler or loyalty), owned by the end user, the kind and the item id. */
+    PROFILE("profile"),
     ;
 
     companion object {

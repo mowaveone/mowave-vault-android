@@ -1,14 +1,15 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
-    id("com.android.library") version "8.7.3"
-    id("org.jetbrains.kotlin.android") version "2.1.0"
+    id("com.android.library") version "8.13.2"
+    id("org.jetbrains.kotlin.android") version "2.4.21"
     `maven-publish`
     signing
 }
 
 group = "com.mowaveone"
-version = "0.1.2"
+version = "0.2.0"
 
 android {
     namespace = "com.mowave.vault"
@@ -48,6 +49,10 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
+        // SDK publicado: o compilador novo não sobe o piso de quem usa. Linguagem e API na 2.1, que
+        // projetos com Kotlin 2.0 em diante leem.
+        languageVersion.set(KotlinVersion.KOTLIN_2_1)
+        apiVersion.set(KotlinVersion.KOTLIN_2_1)
     }
 }
 

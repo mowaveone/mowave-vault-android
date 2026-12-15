@@ -188,6 +188,24 @@ class ApprovalFormState @JvmOverloads constructor(
     /** Shown under the renewal line: the store can charge again on each renewal. Null when not a subscription. */
     val recurringNote: String? get() = if (challenge.recurring != null) text("approve_recurring_note") else null
 
+    /** Profile roles the device signs (what goes to the store or partner), empty without profile data. */
+    val profile: List<ProfileRole> get() = challenge.profile.orEmpty()
+
+    /** Heading of the profile rows ("Goes to the store or partner"), or null without profile data. */
+    val sharesTitle: String? get() = if (challenge.profile != null) text("approve_shares") else null
+
+    /**
+     * One row per role, from the signed challenge: the role name ("Passenger 1"), the item id
+     * (vpi_...) your app shows with the label the end user gave the item, and the names of the
+     * field types that go ("Name", "Date of birth"), never the values.
+     */
+    val sharesRows: List<ProfileShareRow> get() = profile.map { r ->
+        ProfileShareRow(VaultStrings.roleText(locale, r.role), r.item, r.types.map { VaultStrings.fieldTypeText(locale, it) })
+    }
+
+    /** Shown under the profile rows: only these details go, and only now. Null without profile data. */
+    val sharesNote: String? get() = if (challenge.profile != null) text("approve_shares_note") else null
+
     /** "2 × Coffee beans 1 kg" per item. */
     val itemLines: List<String> get() = purchase.items.orEmpty().map { "${it.quantity} × ${it.name}" }
     val cvvRequired: Boolean get() = purchase.cvvRequired
@@ -237,3 +255,6 @@ class ApprovalFormState @JvmOverloads constructor(
 
     override fun toString(): String = "ApprovalFormState(purchase=${purchase.id})"
 }
+
+/** One row of the profile section of the approval: role name, item id and the field type names that go. */
+data class ProfileShareRow(val role: String, val item: String, val fields: List<String>)

@@ -85,6 +85,12 @@ data class PurchaseForApproval(
      * When present it has to match the category line of the signed challenge.
      */
     val restrictedCategory: java.util.Optional<String>? = null,
+    /**
+     * `profile` roles as the purchase JSON carried them (role, item and field types; the kind is not
+     * signed): null when absent, empty when JSON null. When present they have to match the profile
+     * line of the signed challenge.
+     */
+    val profile: java.util.Optional<List<ProfileRole>>? = null,
 ) {
     companion object {
         /** Reads the JSON of GET /v1/vault/purchases/{id} as your server forwarded it. */
@@ -131,6 +137,19 @@ data class PurchaseForApproval(
                     null
                 } else {
                     java.util.Optional.ofNullable(o["restricted_category"]?.let { it as? String ?: bad() })
+                },
+                profile = if (!o.containsKey("profile")) {
+                    null
+                } else {
+                    java.util.Optional.ofNullable(
+                        o["profile"]?.let { list ->
+                            (list as? List<*> ?: bad()).map {
+                                val r = it.asObject()
+                                val types = (r["types"] as? List<*> ?: bad()).map { t -> t as? String ?: bad() }
+                                ProfileRole(r.str("role") ?: bad(), r.str("item") ?: bad(), types, r["kind"]?.let { k -> k as? String ?: bad() })
+                            }
+                        },
+                    )
                 },
             )
         }
@@ -255,11 +274,11 @@ object Vault {
         return date.takeIf { it.year in 1900..2100 }
     }
 
-    private fun validBirthDate(value: String, now: Instant): Boolean =
+    internal fun validBirthDate(value: String, now: Instant): Boolean =
         date(value)?.let { !it.atStartOfDay(ZoneOffset.UTC).toInstant().isAfter(now) } ?: false
 
     /** Expiry today or later (UTC day). */
-    private fun validExpiry(value: String, now: Instant): Boolean =
+    internal fun validExpiry(value: String, now: Instant): Boolean =
         date(value)?.let { !it.isBefore(now.atZone(ZoneOffset.UTC).toLocalDate()) } ?: false
 
     /** Contact plaintext: compact JSON, fields in a fixed order, empty ones left out. */
@@ -313,6 +332,50 @@ object Vault {
     }
 
     /**
+     * Validates and encrypts a profile item (contact, address, identity, traveler or loyalty) for
+     * [endUser]. [id] is the item id (vpi_), created here when left out; the envelope is owned by
+     * the end user, the kind and this id, so it opens only as this item. [label] is a name the end
+     * user picks (1 to 64 characters); [uses] is required on an address (shipping, billing or both);
+     * on a loyalty account the program also goes in the clear. Preferences are never sealed here.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun encryptProfileItem(
+        encryptionKey: EncryptionKey,
+        endUser: String,
+        item: ProfileItemInput,
+        label: String? = null,
+        uses: List<String>? = null,
+        now: Instant = Instant.now(),
+        id: String? = null,
+    ): ProfileItemEnrollment {
+        if (endUser.isEmpty()) throw VaultError("missing_end_user", "endUser is required.")
+        val itemId = id ?: ProfileFields.newItemId(now)
+        val binding = ProfileFields.binding(endUser, item.kind, itemId)
+        Profiles.validate(item, now)?.let { throw Profiles.error(it) }
+        if (label != null && (label.isBlank() || label.length > 64 || label.any { it.isISOControl() })) {
+            throw VaultError("invalid_label", "label has 1 to 64 characters, no line breaks.")
+        }
+        val orderedUses = if (item.kind == ProfileFields.ADDRESS) {
+            if (uses == null || uses.isEmpty() || uses.toSet().size != uses.size || !ProfileFields.ADDRESS_USES.containsAll(uses)) {
+                throw VaultError("invalid_uses", "uses lists shipping, billing or both.")
+            }
+            ProfileFields.ADDRESS_USES.filter { it in uses }
+        } else {
+            if (uses != null) throw VaultError("invalid_uses", "uses is only for an address.")
+            null
+        }
+        val program = if (item.kind == ProfileFields.LOYALTY) item.fields["program"] else null
+        val plain = Bytes.utf8(Profiles.plaintext(item))
+        try {
+            val envelope = Envelopes.seal(encryptionKey, EnvelopeKind.PROFILE, binding, plain)
+            return ProfileItemEnrollment(itemId, endUser, item.kind, envelope, label, orderedUses, program)
+        } finally {
+            Bytes.wipe(plain)
+        }
+    }
+
+    /**
      * Checks the challenge against the purchase shown to the end user. Everything on the approval
      * screen must come from here: the signature covers exactly these values.
      */
@@ -335,7 +398,9 @@ object Vault {
             (purchase.installments == null || c.installments == purchase.installments) &&
             // A5: assinatura e categoria restrita, quando a compra traz, batem com o desafio (null = nenhuma).
             (purchase.recurring == null || c.recurring == purchase.recurring.orElse(null)) &&
-            (purchase.restrictedCategory == null || c.category == purchase.restrictedCategory.orElse(null))
+            (purchase.restrictedCategory == null || c.category == purchase.restrictedCategory.orElse(null)) &&
+            // PF3: papéis, itens e tipos do perfil, quando a compra traz, batem com a linha do desafio.
+            (purchase.profile == null || c.profile == purchase.profile.orElse(null))
         if (!same) throw VaultError("challenge_mismatch", "The approval challenge does not match the purchase.")
         // Sem itens não há o que mostrar nem conferir: recusar, nunca assinar o que a tela não viu.
         if (purchase.items == null || Challenges.itemsHash(purchase.items) != c.items) {
